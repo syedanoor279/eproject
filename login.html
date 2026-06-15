@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Portal Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc',
+                            100: '#e0eff9',
+                            500: '#0073b6',
+                            600: '#005b94',
+                            700: '#0b3a5c',
+                            800: '#0f2c42',
+                            900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-15px); }
+        }
+        .float-anim { animation: float 6s ease-in-out infinite; }
+        .float-anim-delay { animation: float 8s ease-in-out 2s infinite; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Corporate Health Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8 font-medium text-slate-600">
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">About Us</a>
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">Services</a>
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">Portal Modules</a>
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">FAQs</a>
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">Contact</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="hidden lg:flex flex-col text-right mr-2">
+                        <span class="text-xs text-slate-400 font-medium">Talk to an expert</span>
+                        <a href="tel:18006500922" class="text-sm font-bold text-medBlue-900 hover:text-medBlue-600 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-phone text-medBlue-500 text-xs"></i> 1 (800) 650-0922
+                        </a>
+                    </div>
+                    <a href="index.html" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-5 py-2.5 rounded-lg font-semibold text-sm transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-arrow-left"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN LOGIN CONTENT -->
+    <main class="flex-grow flex">
+
+        <!-- ==================== LEFT VISUAL PANEL ==================== -->
+        <div class="hidden lg:flex lg:w-1/2 bg-medBlue-900 text-white relative overflow-hidden flex-col justify-between">
+            <!-- Background Image -->
+            <div class="absolute inset-0 z-0 opacity-25">
+                <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=2070" class="w-full h-full object-cover" alt="Healthcare professionals">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-br from-medBlue-900 via-medBlue-900/95 to-medBlue-800/90 z-10"></div>
+
+            <!-- Decorative Floating Elements -->
+            <div class="absolute top-20 right-20 w-64 h-64 bg-medBlue-500/10 rounded-full blur-3xl float-anim z-10"></div>
+            <div class="absolute bottom-20 left-10 w-48 h-48 bg-emerald-500/10 rounded-full blur-3xl float-anim-delay z-10"></div>
+
+            <!-- Top Branding -->
+            <div class="relative z-20 p-12">
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white shadow-lg">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <span class="text-2xl font-extrabold tracking-tight">MEDICARE<span class="text-medBlue-400">PLUS</span></span>
+                </div>
+            </div>
+
+            <!-- Center Content -->
+            <div class="relative z-20 px-12 pb-12 flex-grow flex flex-col justify-center">
+                <div class="inline-flex items-center gap-2 bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-6 w-fit">
+                    <i class="fa-solid fa-shield-halved text-[10px]"></i> Secure Portal Access
+                </div>
+                <h2 class="text-4xl font-extrabold tracking-tight mb-4 leading-tight">
+                    Manage Your Health<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-medBlue-300 to-emerald-300">Insurance Portal</span>
+                </h2>
+                <p class="text-slate-300 max-w-md leading-relaxed mb-8">
+                    Access your employee dashboard, file claims, track policy status, and manage corporate health benefits — all in one integrated system.
+                </p>
+
+                <!-- Feature Highlights -->
+                <div class="space-y-4">
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-medBlue-500/20 rounded-lg flex items-center justify-center text-medBlue-300 flex-shrink-0">
+                            <i class="fa-solid fa-bolt"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-white">Instant Claim Filing</p>
+                            <p class="text-xs text-slate-400">Submit and track medical reimbursement requests</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-medBlue-500/20 rounded-lg flex items-center justify-center text-medBlue-300 flex-shrink-0">
+                            <i class="fa-solid fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-white">Real-Time Status</p>
+                            <p class="text-xs text-slate-400">Monitor approval and settlement pipelines live</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="w-10 h-10 bg-medBlue-500/20 rounded-lg flex items-center justify-center text-medBlue-300 flex-shrink-0">
+                            <i class="fa-solid fa-lock"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-bold text-white">Enterprise Security</p>
+                            <p class="text-xs text-slate-400">256-bit encrypted role-based access control</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Trust Bar -->
+            <div class="relative z-20 px-12 py-6 border-t border-white/10">
+                <div class="flex items-center gap-6 text-xs text-slate-400">
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-shield-halved text-emerald-400"></i> HIPAA Compliant</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-certificate text-medBlue-400"></i> SOC 2 Certified</span>
+                    <span class="flex items-center gap-1.5"><i class="fa-solid fa-clock text-amber-400"></i> 99.9% Uptime</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ==================== RIGHT LOGIN FORM PANEL ==================== -->
+        <div class="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-12 bg-white relative">
+            
+            <!-- Mobile Logo (only shows on small screens) -->
+            <div class="lg:hidden absolute top-6 left-6 flex items-center gap-2">
+                <div class="w-8 h-8 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white text-sm shadow-md">
+                    <i class="fa-solid fa-heart-pulse"></i>
+                </div>
+                <span class="text-lg font-extrabold tracking-tight text-medBlue-900">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+            </div>
+
+            <div class="w-full max-w-md">
+
+                <!-- Form Header -->
+                <div class="mb-8">
+                    <div class="w-14 h-14 bg-medBlue-50 text-medBlue-600 rounded-2xl flex items-center justify-center text-2xl mb-5 shadow-sm">
+                        <i class="fa-solid fa-user-shield"></i>
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight">Welcome Back</h1>
+                    <p class="text-slate-500 mt-2 text-sm">Sign in to access your Medicare Plus portal dashboard</p>
+                </div>
+
+                <!-- Login Form -->
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-5">
+
+                    <!-- Username / Email -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5" for="login-username">Username or Email</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-user absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 text-sm"></i>
+                            <input 
+                                type="text" 
+                                id="login-username" 
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-4 py-3.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 focus:border-medBlue-500 transition-all placeholder:text-slate-300" 
+                                placeholder="e.g. aarav.sharma or aarav@company.com"
+                                required
+                                autocomplete="username"
+                            >
+                        </div>
+                    </div>
+
+                    <!-- Password -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="block text-xs font-bold text-slate-500 uppercase" for="login-password">Password</label>
+                            <a href="#" onclick="showForgotPassword(event)" class="text-xs font-semibold text-medBlue-600 hover:text-medBlue-700 transition-colors hover:underline">Forgot Password?</a>
+                        </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-300 text-sm"></i>
+                            <input 
+                                type="password" 
+                                id="login-password" 
+                                class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-11 pr-12 py-3.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 focus:border-medBlue-500 transition-all placeholder:text-slate-300" 
+                                placeholder="Enter your secure password"
+                                required
+                                autocomplete="current-password"
+                            >
+                            <button type="button" onclick="togglePassword()" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors focus:outline-none" id="toggle-pw-btn">
+                                <i class="fa-solid fa-eye" id="pw-eye-icon"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Remember Me & Captcha placeholder -->
+                    <div class="flex items-center justify-between">
+                        <label class="flex items-center gap-2.5 cursor-pointer group">
+                            <input type="checkbox" id="remember-me" class="w-4 h-4 text-medBlue-600 border-slate-300 rounded focus:ring-medBlue-500 transition-all">
+                            <span class="text-sm text-slate-600 group-hover:text-slate-800 transition-colors">Remember me for 30 days</span>
+                        </label>
+                    </div>
+
+                    <!-- Error Message (hidden by default) -->
+                    <div id="login-error" class="hidden bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold px-4 py-3 rounded-xl flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        <span id="login-error-text">Invalid credentials. Please try again.</span>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="login-submit-btn" class="w-full bg-medBlue-600 hover:bg-medBlue-700 text-white font-bold py-3.5 rounded-xl transition-all shadow-lg shadow-medBlue-600/20 hover:shadow-xl hover:shadow-medBlue-600/30 flex items-center justify-center gap-2 text-sm">
+                        <i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal
+                    </button>
+                </form>
+
+                <!-- Divider -->
+                <div class="flex items-center gap-4 my-6">
+                    <div class="flex-grow h-px bg-slate-200"></div>
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Quick Role Demo</span>
+                    <div class="flex-grow h-px bg-slate-200"></div>
+                </div>
+
+                <!-- Quick Access Role Buttons -->
+                <div class="grid grid-cols-4 gap-3">
+                    <button onclick="quickLogin('employee')" class="flex flex-col items-center gap-1.5 border border-slate-200 rounded-xl p-3 hover:border-medBlue-400 hover:bg-medBlue-50 transition-all group">
+                        <i class="fa-solid fa-user-tie text-lg text-slate-400 group-hover:text-medBlue-600 transition-colors"></i>
+                        <span class="text-[10px] font-bold text-slate-500 group-hover:text-medBlue-700 transition-colors">Employee</span>
+                    </button>
+                    <button onclick="quickLogin('admin')" class="flex flex-col items-center gap-1.5 border border-slate-200 rounded-xl p-3 hover:border-medBlue-400 hover:bg-medBlue-50 transition-all group">
+                        <i class="fa-solid fa-users-gear text-lg text-slate-400 group-hover:text-medBlue-600 transition-colors"></i>
+                        <span class="text-[10px] font-bold text-slate-500 group-hover:text-medBlue-700 transition-colors">Admin</span>
+                    </button>
+                    <button onclick="quickLogin('manager')" class="flex flex-col items-center gap-1.5 border border-slate-200 rounded-xl p-3 hover:border-medBlue-400 hover:bg-medBlue-50 transition-all group">
+                        <i class="fa-solid fa-stamp text-lg text-slate-400 group-hover:text-medBlue-600 transition-colors"></i>
+                        <span class="text-[10px] font-bold text-slate-500 group-hover:text-medBlue-700 transition-colors">Manager</span>
+                    </button>
+                    <button onclick="quickLogin('finance')" class="flex flex-col items-center gap-1.5 border border-slate-200 rounded-xl p-3 hover:border-medBlue-400 hover:bg-medBlue-50 transition-all group">
+                        <i class="fa-solid fa-wallet text-lg text-slate-400 group-hover:text-medBlue-600 transition-colors"></i>
+                        <span class="text-[10px] font-bold text-slate-500 group-hover:text-medBlue-700 transition-colors">Finance</span>
+                    </button>
+                </div>
+
+                <!-- Corporate SSO -->
+                <button type="button" onclick="ssoLogin()" class="mt-4 w-full border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-800 font-semibold py-3 rounded-xl transition-all text-sm flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-building-lock text-slate-400"></i> Sign in with Corporate SSO
+                </button>
+
+                <!-- Footer Notes -->
+                <div class="mt-8 text-center">
+                    <p class="text-xs text-slate-400 mb-2">
+                        Don't have an account? <a href="#" onclick="showToast('Please contact your HR department for portal credentials.', 'info'); return false;" class="text-medBlue-600 font-semibold hover:underline">Contact HR</a>
+                    </p>
+                    <p class="text-[10px] text-slate-300 leading-relaxed">
+                        By signing in, you agree to our <a href="#" class="underline hover:text-medBlue-500">Terms of Service</a> and <a href="#" class="underline hover:text-medBlue-500">Privacy Policy</a>.<br>
+                        Protected by enterprise-grade encryption.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MINIMAL FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-4 text-xs text-slate-400">
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Privacy</a>
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Terms</a>
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Security</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-50 space-y-3"></div>
+
+    <!-- FORGOT PASSWORD MODAL -->
+    <div id="forgot-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+            <div class="bg-medBlue-50 p-6 text-center relative border-b border-medBlue-100">
+                <button onclick="closeForgotModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600 transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="w-14 h-14 bg-white text-medBlue-600 rounded-full flex items-center justify-center text-2xl mx-auto mb-3 shadow-md"><i class="fa-solid fa-key"></i></div>
+                <h3 class="text-lg font-bold text-medBlue-900">Reset Your Password</h3>
+                <p class="text-xs text-slate-500 mt-1">Enter your email and we'll send you a reset link</p>
+            </div>
+            <div class="p-6">
+                <form onsubmit="handleForgotPassword(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Registered Email Address</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-envelope absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 text-sm"></i>
+                            <input type="email" id="forgot-email" class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-3 text-sm focus:ring-2 focus:ring-medBlue-500 focus:border-medBlue-500 transition-all" placeholder="you@company.com" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="w-full bg-medBlue-600 hover:bg-medBlue-700 text-white font-bold py-3 rounded-lg text-sm transition-all flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane"></i> Send Reset Link
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== TOGGLE PASSWORD VISIBILITY ====================
+        function togglePassword() {
+            const input = document.getElementById('login-password');
+            const icon = document.getElementById('pw-eye-icon');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+
+        // ==================== HANDLE LOGIN SUBMIT ====================
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('login-username').value.trim();
+            const password = document.getElementById('login-password').value.trim();
+            const errorBox = document.getElementById('login-error');
+            const errorText = document.getElementById('login-error-text');
+            const btn = document.getElementById('login-submit-btn');
+
+            // Hide previous errors
+            errorBox.classList.add('hidden');
+
+            // Basic validation
+            if (username.length < 3) {
+                errorText.textContent = 'Username must be at least 3 characters.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+            if (password.length < 4) {
+                errorText.textContent = 'Password must be at least 4 characters.';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            // Simulate login loading
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Authenticating...';
+
+            setTimeout(() => {
+                // Simulate role detection based on username
+                let role = 'employee';
+                if (username.toLowerCase().includes('admin')) role = 'admin';
+                else if (username.toLowerCase().includes('manager')) role = 'manager';
+                else if (username.toLowerCase().includes('finance')) role = 'finance';
+
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal';
+                
+                showToast(`Welcome back! Launching ${role.charAt(0).toUpperCase() + role.slice(1)} portal...`, 'success');
+            }, 2000);
+        }
+
+        // ==================== QUICK ROLE LOGIN ====================
+        function quickLogin(role) {
+            const usernames = {
+                employee: 'aarav.sharma',
+                admin: 'admin.super',
+                manager: 'manager.ops',
+                finance: 'finance.lead'
+            };
+            
+            document.getElementById('login-username').value = usernames[role];
+            document.getElementById('login-password').value = 'demo@1234';
+            document.getElementById('login-error').classList.add('hidden');
+
+            const btn = document.getElementById('login-submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Launching Demo...';
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i> Sign In to Portal';
+                showToast(`Demo mode active! Signed in as ${role.charAt(0).toUpperCase() + role.slice(1)}`, 'success');
+            }, 1800);
+        }
+
+        // ==================== SSO LOGIN ====================
+        function ssoLogin() {
+            showToast('Redirecting to corporate SSO provider...', 'info');
+        }
+
+        // ==================== FORGOT PASSWORD MODAL ====================
+        function showForgotPassword(e) {
+            e.preventDefault();
+            document.getElementById('forgot-modal').classList.remove('hidden');
+            document.getElementById('forgot-modal').classList.add('flex');
+        }
+
+        function closeForgotModal() {
+            document.getElementById('forgot-modal').classList.remove('flex');
+            document.getElementById('forgot-modal').classList.add('hidden');
+        }
+
+        function handleForgotPassword(e) {
+            e.preventDefault();
+            const email = document.getElementById('forgot-email').value;
+            closeForgotModal();
+            showToast(`Password reset link sent to ${email}`, 'success');
+        }
+
+        // Close modal on outside click
+        document.getElementById('forgot-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeForgotModal();
+        });
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' 
+                ? 'bg-emerald-600' 
+                : type === 'error' 
+                    ? 'bg-rose-600' 
+                    : 'bg-medBlue-600';
+            const icon = type === 'success' 
+                ? 'fa-circle-check' 
+                : type === 'error' 
+                    ? 'fa-circle-exclamation' 
+                    : 'fa-circle-info';
+
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.transition = 'all 0.3s ease';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>

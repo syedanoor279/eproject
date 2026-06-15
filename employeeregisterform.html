@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Register Employee</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-up { animation: fadeUp 0.5s ease-out both; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR (Admin State) -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Admin Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="admin-dashboard.html" class="hover:text-medBlue-600 transition-colors">Dashboard</a>
+                    <a href="#" class="text-medBlue-600 bg-medBlue-50 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5"><i class="fa-solid fa-user-plus text-xs"></i> Employees</a>
+                    <a href="admin-policies.html" class="hover:text-medBlue-600 transition-colors">Policies</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-bell text-xl"></i></button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-slate-800 rounded-full flex items-center justify-center text-white text-sm font-bold"><i class="fa-solid fa-users-gear text-sm"></i></div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Super Admin</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">ADM-001</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Breadcrumbs -->
+            <nav class="mb-6">
+                <ol class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <li><a href="admin-dashboard.html" class="hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-house mr-1"></i>Dashboard</a></li>
+                    <li><i class="fa-solid fa-chevron-right text-[8px]"></i></li>
+                    <li class="text-medBlue-600 font-bold">Register New Employee</li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight flex items-center gap-3">
+                    <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-user-plus"></i></div>
+                    Employee Registration
+                </h1>
+                <p class="text-slate-500 mt-2 text-sm">Add a new employee to the system, generate login credentials, and optionally assign an insurance policy.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                
+                <!-- LEFT COLUMN: Registration Form -->
+                <div class="lg:col-span-2">
+                    
+                    <!-- Form Container (Visible by default) -->
+                    <div id="form-container" class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200/80">
+                        
+                        <div id="error-box" class="hidden mb-6 bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold px-4 py-3 rounded-xl flex items-center gap-2">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span id="error-text">Please fill all required fields.</span>
+                        </div>
+
+                        <form id="registerForm" onsubmit="handleRegister(event)" class="space-y-8">
+                            
+                            <!-- Section 1: Personal Information -->
+                            <div class="border-b border-slate-100 pb-6">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2"><i class="fa-solid fa-user text-slate-300"></i> Personal Information</h4>
+                                <div class="grid sm:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                                        <input type="text" id="reg-name" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500" placeholder="e.g. Aarav Sharma" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Date of Birth</label>
+                                        <input type="date" id="reg-dob" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Personal Email</label>
+                                        <input type="email" id="reg-email" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500" placeholder="personal@email.com">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Phone Number <span class="text-rose-500">*</span></label>
+                                        <input type="tel" id="reg-phone" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500" placeholder="+91 9876543210" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 2: Employment Details -->
+                            <div class="border-b border-slate-100 pb-6">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2"><i class="fa-solid fa-briefcase text-slate-300"></i> Employment Details</h4>
+                                <div class="grid sm:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Department <span class="text-rose-500">*</span></label>
+                                        <select id="reg-dept" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 appearance-none" required>
+                                            <option value="">-- Select Department --</option>
+                                            <option>IT</option>
+                                            <option>HR</option>
+                                            <option>Finance</option>
+                                            <option>Marketing</option>
+                                            <option>Operations</option>
+                                            <option>Legal</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Designation <span class="text-rose-500">*</span></label>
+                                        <input type="text" id="reg-desig" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500" placeholder="e.g. Software Engineer" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Date of Joining</label>
+                                        <input type="date" id="reg-doj" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Reporting Manager</label>
+                                        <input type="text" id="reg-manager" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500" placeholder="e.g. Rakesh Verma">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 3: System Credentials (Doc Requirement) -->
+                            <div class="border-b border-slate-100 pb-6">
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2"><i class="fa-solid fa-shield-halved text-slate-300"></i> System Credentials</h4>
+                                <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-5 text-xs text-amber-800 leading-relaxed flex items-start gap-2">
+                                    <i class="fa-solid fa-lightbulb mt-0.5 text-amber-500"></i>
+                                    <span>Provide a temporary username and password. The employee will be prompted to change their password upon first login.</span>
+                                </div>
+                                <div class="grid sm:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Username <span class="text-rose-500">*</span></label>
+                                        <input type="text" id="reg-username" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500" placeholder="e.g. aarav.sharma" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Temporary Password <span class="text-rose-500">*</span></label>
+                                        <div class="relative">
+                                            <input type="text" id="reg-password" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 pr-24 text-sm focus:ring-2 focus:ring-emerald-500" required>
+                                            <button type="button" onclick="generatePassword()" class="absolute right-2 top-1/2 -translate-y-1/2 bg-medBlue-100 hover:bg-medBlue-200 text-medBlue-700 px-3 py-1 rounded-md text-[10px] font-bold transition-all">
+                                                <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Auto
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 4: Policy Assignment (Optional) -->
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2"><i class="fa-solid fa-file-shield text-slate-300"></i> Assign Policy (Optional)</h4>
+                                <div class="grid sm:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Insurance Policy</label>
+                                        <select id="reg-policy" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 appearance-none">
+                                            <option value="">-- Assign Later --</option>
+                                            <option>Corporate Cover Premium (BlueShield)</option>
+                                            <option>Medicare Standard Plus (UnitedHealth)</option>
+                                            <option>Accident Assist Pro (CignaPlan)</option>
+                                            <option>Critical Care Shield (AetnaCorp)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Coverage Type</label>
+                                        <select id="reg-coverage-type" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 appearance-none">
+                                            <option value="">-- Select if Policy Chosen --</option>
+                                            <option>Individual</option>
+                                            <option>Family Floater</option>
+                                            <option>Employee + Spouse</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-4">
+                                <button type="button" onclick="document.getElementById('registerForm').reset()" class="w-full sm:w-auto border border-slate-200 hover:border-slate-300 text-slate-600 font-semibold px-6 py-3 rounded-lg transition-all text-sm flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-rotate-left"></i> Reset
+                                </button>
+                                <button type="submit" id="submit-btn" class="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-8 py-3 rounded-lg transition-all shadow-lg shadow-emerald-600/20 flex items-center justify-center gap-2 text-sm">
+                                    <i class="fa-solid fa-user-check"></i> Register & Grant Credentials
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Success Container (Hidden by default) -->
+                    <div id="success-container" class="hidden">
+                        <div class="bg-white rounded-2xl p-8 sm:p-10 shadow-xl border border-slate-200/80 fade-up">
+                            <div class="text-center mb-8">
+                                <div class="w-20 h-20 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center text-4xl mx-auto mb-4 shadow-inner"><i class="fa-solid fa-circle-check"></i></div>
+                                <h2 class="text-2xl font-extrabold text-slate-900">Employee Registered!</h2>
+                                <p class="text-slate-500 text-sm mt-1" id="success-emp-name">Aarav Sharma has been added to the system.</p>
+                            </div>
+
+                            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 mb-6">
+                                <h3 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 text-center">Login Credentials (Provide to Employee)</h3>
+                                <div class="space-y-3">
+                                    <div class="flex justify-between items-center bg-white border border-slate-200 rounded-xl px-5 py-3">
+                                        <span class="text-xs font-bold text-slate-500 uppercase">Employee ID</span>
+                                        <span class="text-sm font-extrabold text-medBlue-900" id="success-emp-id">EMP-1050</span>
+                                    </div>
+                                    <div class="flex justify-between items-center bg-white border border-slate-200 rounded-xl px-5 py-3">
+                                        <span class="text-xs font-bold text-slate-500 uppercase">Username</span>
+                                        <span class="text-sm font-extrabold text-medBlue-900" id="success-username">aarav.sharma</span>
+                                    </div>
+                                    <div class="flex justify-between items-center bg-white border border-rose-200 rounded-xl px-5 py-3 bg-rose-50">
+                                        <span class="text-xs font-bold text-rose-600 uppercase">Password</span>
+                                        <span class="text-sm font-extrabold text-rose-700" id="success-password">Temp@1234</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col sm:flex-row gap-3">
+                                <button onclick="copyCredentials()" class="flex-1 bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-copy"></i> Copy Credentials
+                                </button>
+                                <button onclick="registerAnother()" class="flex-1 bg-medBlue-600 hover:bg-medBlue-700 text-white font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-user-plus"></i> Register Another
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- RIGHT COLUMN: Sidebar -->
+                <div class="space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80">
+                        <h3 class="font-bold text-medBlue-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Recent Registrations</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center gap-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                                <div class="w-9 h-9 bg-emerald-100 text-emerald-700 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">AS</div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-bold text-slate-800 truncate">Aarav Sharma</p>
+                                    <p class="text-[10px] text-slate-500">EMP-1049 | IT</p>
+                                </div>
+                                <span class="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Active</span>
+                            </div>
+                            <div class="flex items-center gap-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                                <div class="w-9 h-9 bg-purple-100 text-purple-700 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">PV</div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-bold text-slate-800 truncate">Priya Verma</p>
+                                    <p class="text-[10px] text-slate-500">EMP-1048 | HR</p>
+                                </div>
+                                <span class="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Active</span>
+                            </div>
+                            <div class="flex items-center gap-3 bg-slate-50 rounded-xl p-3 border border-slate-100">
+                                <div class="w-9 h-9 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0">RS</div>
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-bold text-slate-800 truncate">Rahul Singh</p>
+                                    <p class="text-[10px] text-slate-500">EMP-1047 | Finance</p>
+                                </div>
+                                <span class="text-[9px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">Active</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-emerald-600 to-emerald-800 rounded-2xl p-6 shadow-md text-white">
+                        <h3 class="font-bold text-lg mb-3 flex items-center gap-2"><i class="fa-solid fa-list-check"></i> Post-Registration</h3>
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-check-circle text-emerald-300 mt-0.5"></i>
+                                <p class="text-emerald-100 text-xs leading-relaxed">Employee receives credentials to log into the Medicare Plus portal.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-check-circle text-emerald-300 mt-0.5"></i>
+                                <p class="text-emerald-100 text-xs leading-relaxed">Employee is prompted to change their temporary password on first login.</p>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <i class="fa-solid fa-check-circle text-emerald-300 mt-0.5"></i>
+                                <p class="text-emerald-100 text-xs leading-relaxed">If a policy is assigned, it reflects immediately in their dashboard.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Documentation</a>
+                <a href="feedback.html" class="hover:text-medBlue-600 transition-colors">Feedback</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <script>
+        // ==================== GENERATE PASSWORD ====================
+        function generatePassword() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$';
+            let pass = '';
+            for (let i = 0; i < 10; i++) {
+                pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('reg-password').value = pass;
+        }
+
+        // ==================== FORM SUBMISSION ====================
+        function handleRegister(e) {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value.trim();
+            const dept = document.getElementById('reg-dept').value;
+            const username = document.getElementById('reg-username').value.trim();
+            const password = document.getElementById('reg-password').value;
+
+            if (!name || !dept || !username || !password) {
+                document.getElementById('error-text').textContent = 'Please fill all the required fields (Name, Department, Username, Password).';
+                document.getElementById('error-box').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('error-box').classList.add('hidden');
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Registering...';
+
+            setTimeout(() => {
+                const empId = 'EMP-' + (1049 + Math.floor(Math.random() * 50));
+
+                // Update Success Card
+                document.getElementById('success-emp-name').textContent = `${name} has been added to the system.`;
+                document.getElementById('success-emp-id').textContent = empId;
+                document.getElementById('success-username').textContent = username;
+                document.getElementById('success-password').textContent = password;
+
+                // Toggle Views
+                document.getElementById('form-container').classList.add('hidden');
+                document.getElementById('success-container').classList.remove('hidden');
+
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-user-check"></i> Register & Grant Credentials';
+            }, 1500);
+        }
+
+        // ==================== COPY CREDENTIALS ====================
+        function copyCredentials() {
+            const empId = document.getElementById('success-emp-id').textContent;
+            const username = document.getElementById('success-username').textContent;
+            const password = document.getElementById('success-password').textContent;
+            const text = `Medicare Plus Portal Credentials\nEmployee ID: ${empId}\nUsername: ${username}\nPassword: ${password}\nURL: login.html`;
+
+            navigator.clipboard.writeText(text).then(() => {
+                showToast('Credentials copied to clipboard!', 'success');
+            }).catch(() => {
+                showToast('Failed to copy. Please copy manually.', 'error');
+            });
+        }
+
+        // ==================== REGISTER ANOTHER ====================
+        function registerAnother() {
+            document.getElementById('registerForm').reset();
+            document.getElementById('success-container').classList.add('hidden');
+            document.getElementById('form-container').classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        function handleLogout() {
+            showToast('Admin logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+    </script>
+</body>
+</html>

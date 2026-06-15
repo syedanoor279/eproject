@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Search Policy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .modal-overlay { transition: opacity 0.3s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Corporate Health Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="dashboard.html" class="hover:text-medBlue-600 transition-colors">Dashboard</a>
+                    <a href="#" class="text-medBlue-600 bg-medBlue-50 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5"><i class="fa-solid fa-magnifying-glass text-xs"></i> Search Policy</a>
+                    <a href="profile.html" class="hover:text-medBlue-600 transition-colors">My Profile</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-medBlue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">AS</div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Aarav Sharma</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">EMP-1049</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Breadcrumbs -->
+            <nav class="mb-6">
+                <ol class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <li><a href="dashboard.html" class="hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-house mr-1"></i>Dashboard</a></li>
+                    <li><i class="fa-solid fa-chevron-right text-[8px]"></i></li>
+                    <li class="text-medBlue-600 font-bold">Search Insurance Policies</li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight flex items-center gap-3">
+                    <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-magnifying-glass"></i></div>
+                    Search Policies
+                </h1>
+                <p class="text-slate-500 mt-2 text-sm">Find and explore health insurance policies based on your requirements. Select a policy to view company details, claim process, and request enrollment.</p>
+            </div>
+
+            <!-- SEARCH & FILTER CARD -->
+            <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200/80 mb-8">
+                <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 items-end">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Policy Name / Keyword</label>
+                        <div class="relative">
+                            <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 text-sm"></i>
+                            <input type="text" id="search-keyword" class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 focus:border-medBlue-500 transition-all" placeholder="e.g. Corporate, Medicare...">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Insurance Company</label>
+                        <select id="search-company" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 appearance-none">
+                            <option value="">All Companies</option>
+                            <option>BlueShield</option>
+                            <option>UnitedHealth</option>
+                            <option>CignaPlan</option>
+                            <option>AetnaCorp</option>
+                            <option>KaiserCare</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Coverage Type</label>
+                        <select id="search-type" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 appearance-none">
+                            <option value="">All Types</option>
+                            <option>Individual</option>
+                            <option>Family</option>
+                            <option>Senior Citizen</option>
+                            <option>Critical Illness</option>
+                            <option>Accident</option>
+                        </select>
+                    </div>
+                    <button onclick="searchPolicies()" class="bg-medBlue-600 hover:bg-medBlue-700 text-white font-bold px-6 py-2.5 rounded-lg text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-filter"></i> Apply Filters
+                    </button>
+                </div>
+            </div>
+
+            <!-- RESULTS SECTION -->
+            <div class="mb-4 flex justify-between items-center">
+                <h2 class="text-lg font-extrabold text-medBlue-900" id="results-count">Showing 6 Policies</h2>
+                <select class="text-xs bg-white border border-slate-200 rounded-lg px-3 py-2 font-medium text-slate-600 focus:ring-medBlue-500 appearance-none">
+                    <option>Sort by: Relevance</option>
+                    <option>Sort by: Coverage (Low to High)</option>
+                    <option>Sort by: Coverage (High to Low)</option>
+                </select>
+            </div>
+
+            <div id="results-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+                <!-- Dynamically populated by JS -->
+            </div>
+
+            <div id="no-results" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+                <i class="fa-solid fa-folder-open text-4xl text-slate-200 mb-4 block"></i>
+                <h3 class="text-lg font-bold text-slate-500 mb-1">No Policies Found</h3>
+                <p class="text-sm text-slate-400">Try adjusting your search filters to find what you're looking for.</p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Help Center</a>
+                <a href="feedback.html" class="hover:text-medBlue-600 transition-colors">Feedback</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- POLICY DETAIL MODAL -->
+    <div id="policy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm modal-overlay">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 overflow-hidden max-h-[90vh] overflow-y-auto">
+            <div class="bg-gradient-to-r from-medBlue-700 to-medBlue-900 p-6 text-white relative">
+                <button onclick="closeModal()" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-file-shield"></i></div>
+                    <div>
+                        <h3 class="text-lg font-bold" id="modal-policy-name">Policy Name</h3>
+                        <p class="text-xs text-medBlue-200" id="modal-policy-type">Coverage Type</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6 space-y-6">
+                <!-- Company Details -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2"><i class="fa-solid fa-building-shield text-medBlue-500"></i> Insurance Company Details</h4>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Company Name</p>
+                            <p class="text-sm font-bold text-slate-800" id="modal-company-name">BlueShield</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Headquarters</p>
+                            <p class="text-sm font-semibold text-slate-700" id="modal-company-hq">New York, USA</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Contact</p>
+                            <p class="text-sm font-semibold text-slate-700" id="modal-company-contact">1-800-BLUE-HELP</p>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase">Rating</p>
+                            <p class="text-sm font-bold text-amber-600" id="modal-company-rating">★★★★☆ (4.2/5)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coverage Details -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2"><i class="fa-solid fa-shield-heart text-emerald-500"></i> Coverage Details</h4>
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-4">
+                        <p class="text-sm text-slate-600 leading-relaxed" id="modal-coverage-desc">Comprehensive coverage details...</p>
+                        <div class="mt-4 flex flex-wrap gap-2">
+                            <span class="bg-medBlue-100 text-medBlue-700 text-[10px] font-bold px-2.5 py-1 rounded-full">Hospitalization</span>
+                            <span class="bg-emerald-100 text-emerald-700 text-[10px] font-bold px-2.5 py-1 rounded-full">Outpatient</span>
+                            <span class="bg-amber-100 text-amber-700 text-[10px] font-bold px-2.5 py-1 rounded-full">10% Co-pay</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Claim Settlement Details (As required in doc) -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2"><i class="fa-solid fa-receipt text-purple-500"></i> Claim Settlement Process</h4>
+                    <div class="bg-purple-50 border border-purple-200 rounded-xl p-4">
+                        <p class="text-sm text-purple-900 leading-relaxed" id="modal-claim-details">Cashless treatment available at 5000+ network hospitals. For reimbursement, submit bills within 30 days of discharge.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="px-6 pb-6 flex flex-col sm:flex-row gap-3">
+                <button onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-sm transition-all">Close</button>
+                <button onclick="requestPolicy()" class="flex-1 bg-medBlue-600 hover:bg-medBlue-700 text-white font-bold py-3 rounded-xl text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i> Request This Policy
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <script>
+        // ==================== DUMMY DATA ====================
+        const policiesData = [
+            {
+                id: 1, name: 'Corporate Cover Premium', company: 'BlueShield', type: 'Family', coverage: 500000,
+                hq: 'New York, USA', contact: '1-800-BLUE-HELP', rating: '★★★★☆ (4.2/5)',
+                desc: 'Comprehensive medical care, hospitalization cover up to $50,000, outpatient diagnostics, routine health checkups, and maternity benefits with 10% co-pay.',
+                claimDetails: 'Cashless treatment at 5000+ network hospitals. Submit bills within 30 days for reimbursement. Average settlement time: 7 working days.',
+                icon: 'fa-shield-heart', color: 'medBlue'
+            },
+            {
+                id: 2, name: 'Medicare Standard Plus', company: 'UnitedHealth', type: 'Senior Citizen', coverage: 300000,
+                hq: 'Minnesota, USA', contact: '1-800-UNITED-01', rating: '★★★★★ (4.8/5)',
+                desc: 'Customized government-backed senior benefits, expanded medicine coverage limits, specialist treatment options, and virtual tele-consultations.',
+                claimDetails: 'Direct settlement with hospital. No upfront payment for network hospitals. Dedicated senior claim helpline for fast processing.',
+                icon: 'fa-stethoscope', color: 'emerald'
+            },
+            {
+                id: 3, name: 'Accident Assist Pro', company: 'CignaPlan', type: 'Accident', coverage: 200000,
+                hq: 'Connecticut, USA', contact: '1-800-CIGNA-911', rating: '★★★★☆ (4.0/5)',
+                desc: 'Instantly active post-trauma support, 100% emergency transport and clinical operations cover, with direct payout to registered medical facilities.',
+                claimDetails: 'Immediate activation on accident reporting. 24/7 emergency claim registration. Cashless ambulance and emergency room services.',
+                icon: 'fa-truck-medical', color: 'amber'
+            },
+            {
+                id: 4, name: 'Critical Care Shield', company: 'AetnaCorp', type: 'Critical Illness', coverage: 800000,
+                hq: 'Hartford, USA', contact: '1-800-AETNA-CR', rating: '★★★★★ (4.7/5)',
+                desc: 'Comprehensive protection plan for life-threatening procedures, supporting multi-organ treatment structures, cancer therapy, and long-term diagnostic therapies.',
+                claimDetails: 'Lump sum payout on diagnosis of critical illness. No waiting period for accident-related critical claims. Dedicated case manager assigned.',
+                icon: 'fa-heart-circle-check', color: 'rose'
+            },
+            {
+                id: 5, name: 'Business Standard Plan', company: 'KaiserCare', type: 'Individual', coverage: 250000,
+                hq: 'California, USA', contact: '1-800-KAISER-5', rating: '★★★☆☆ (3.5/5)',
+                desc: 'Health insurance initiatives tailored specifically to cover massive corporate operations with flexible payment modules and basic OPD coverage.',
+                claimDetails: 'Reimbursement basis only. Submit discharge summary and bills within 15 days. Processing time approximately 14 working days.',
+                icon: 'fa-briefcase-medical', color: 'purple'
+            },
+            {
+                id: 6, name: 'Hospital Confinement Allowance', company: 'BlueShield', type: 'Individual', coverage: 150000,
+                hq: 'New York, USA', contact: '1-800-BLUE-HELP', rating: '★★★★☆ (4.1/5)',
+                desc: 'Provides financial security through daily allowance credits whenever you or an employee undergoes continuous medical care or hospital confinement.',
+                claimDetails: 'Daily allowance of $250 credited directly to bank account for each day of hospitalization. Requires minimum 24-hour admission proof.',
+                icon: 'fa-bed-pulse', color: 'sky'
+            }
+        ];
+
+        // ==================== RENDER POLICIES ====================
+        function renderPolicies(data) {
+            const grid = document.getElementById('results-grid');
+            const noResults = document.getElementById('no-results');
+            const countEl = document.getElementById('results-count');
+
+            if (data.length === 0) {
+                grid.innerHTML = '';
+                noResults.classList.remove('hidden');
+                countEl.textContent = 'No Policies Found';
+                return;
+            }
+
+            noResults.classList.add('hidden');
+            countEl.textContent = `Showing ${data.length} Polic${data.length === 1 ? 'y' : 'ies'}`;
+
+            grid.innerHTML = data.map(p => `
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 hover:shadow-xl hover:border-medBlue-300 transition-all flex flex-col justify-between group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-${p.color}-50 text-${p.color}-600 rounded-xl flex items-center justify-center text-xl group-hover:bg-${p.color}-600 group-hover:text-white transition-all">
+                                <i class="fa-solid ${p.icon}"></i>
+                            </div>
+                            <span class="text-[10px] font-bold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full uppercase tracking-wider">${p.type}</span>
+                        </div>
+                        <h3 class="text-base font-bold text-medBlue-900 mb-1">${p.name}</h3>
+                        <p class="text-xs text-slate-500 mb-3 flex items-center gap-1.5"><i class="fa-solid fa-building text-[10px]"></i> ${p.company}</p>
+                        <p class="text-xs text-slate-500 leading-relaxed mb-4 line-clamp-3">${p.desc}</p>
+                        <div class="flex items-center justify-between bg-slate-50 rounded-lg p-3 border border-slate-100 mb-4">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase">Max Coverage</span>
+                            <span class="text-sm font-extrabold text-emerald-600">$${(p.coverage/1000).toFixed(0)},000</span>
+                        </div>
+                    </div>
+                    <div class="flex gap-2">
+                        <button onclick="viewDetails(${p.id})" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold py-2.5 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-eye"></i> Details
+                        </button>
+                        <button onclick="requestSpecificPolicy('${p.name}')" class="flex-1 bg-medBlue-600 hover:bg-medBlue-700 text-white font-semibold py-2.5 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-paper-plane"></i> Request
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== SEARCH & FILTER ====================
+        function searchPolicies() {
+            const keyword = document.getElementById('search-keyword').value.toLowerCase();
+            const company = document.getElementById('search-company').value;
+            const type = document.getElementById('search-type').value;
+
+            const filtered = policiesData.filter(p => {
+                const matchKeyword = !keyword || p.name.toLowerCase().includes(keyword) || p.desc.toLowerCase().includes(keyword);
+                const matchCompany = !company || p.company === company;
+                const matchType = !type || p.type === type;
+                return matchKeyword && matchCompany && matchType;
+            });
+
+            renderPolicies(filtered);
+        }
+
+        // ==================== VIEW DETAILS MODAL ====================
+        function viewDetails(id) {
+            const p = policiesData.find(pol => pol.id === id);
+            if (!p) return;
+
+            document.getElementById('modal-policy-name').textContent = p.name;
+            document.getElementById('modal-policy-type').textContent = p.type + ' Plan';
+            document.getElementById('modal-company-name').textContent = p.company;
+            document.getElementById('modal-company-hq').textContent = p.hq;
+            document.getElementById('modal-company-contact').textContent = p.contact;
+            document.getElementById('modal-company-rating').textContent = p.rating;
+            document.getElementById('modal-coverage-desc').textContent = p.desc;
+            document.getElementById('modal-claim-details').textContent = p.claimDetails;
+
+            document.getElementById('policy-modal').classList.remove('hidden');
+            document.getElementById('policy-modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('policy-modal').classList.remove('flex');
+            document.getElementById('policy-modal').classList.add('hidden');
+        }
+
+        // Close modal on outside click
+        document.getElementById('policy-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+        // ==================== REQUEST POLICY ====================
+        function requestSpecificPolicy(name) {
+            showToast(`Request for "${name}" has been sent to Admin successfully!`, 'success');
+        }
+
+        function requestPolicy() {
+            const name = document.getElementById('modal-policy-name').textContent;
+            closeModal();
+            setTimeout(() => {
+                showToast(`Request for "${name}" has been sent to Admin successfully!`, 'success');
+            }, 300);
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        function handleLogout() {
+            showToast('You have been logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+
+        // ==================== INIT ====================
+        renderPolicies(policiesData);
+    </script>
+</body>
+</html>

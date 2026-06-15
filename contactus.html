@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Medicare Plus - Corporate Health Support</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc',
+                            100: '#e0eff9',
+                            500: '#0073b6',
+                            600: '#005b94',
+                            700: '#0b3a5c',
+                            800: '#0f2c42',
+                            900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .expert-img-clip {
+            border-radius: 120px 120px 20px 120px;
+        }
+        .skew-pattern {
+            clip-path: polygon(0 0, 100% 0, 100% 90%, 0 100%);
+        }
+        .chat-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .chat-scroll::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <!-- Left Side: Logo -->
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Corporate Health Portal</span>
+                    </div>
+                </div>
+
+                <!-- Mid: Navigation Items -->
+                <div class="hidden md:flex items-center space-x-8 font-medium text-slate-600">
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">Home</a>
+                    <a href="about.html" class="hover:text-medBlue-600 transition-colors">About Us</a>
+                    <a href="about.html#objectives" class="hover:text-medBlue-600 transition-colors">Objectives</a>
+                    <a href="#support-centers" class="hover:text-medBlue-600 transition-colors">Support Centers</a>
+                    <a href="#faq" class="text-medBlue-600 font-semibold border-b-2 border-medBlue-500 py-1">Help & FAQs</a>
+                </div>
+
+                <!-- Right Side: Action Button -->
+                <div class="flex items-center space-x-4">
+                    <div class="hidden lg:flex flex-col text-right mr-2">
+                        <span class="text-xs text-slate-400 font-medium">Talk to an expert</span>
+                        <a href="tel:18006503163" class="text-sm font-bold text-medBlue-900 hover:text-medBlue-600 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-phone text-medBlue-500 text-xs"></i> 1 (800) 650-3163
+                        </a>
+                    </div>
+                    <button onclick="window.location.href='index.html?login=true'" class="bg-medBlue-600 hover:bg-medBlue-700 text-white px-5 py-2.5 rounded-lg font-semibold text-sm transition-all shadow-md flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield"></i> Portal Access
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+
+        <!-- HERO SECTION -->
+        <div class="relative bg-medBlue-900 text-white overflow-hidden py-24 lg:py-32 skew-pattern">
+            <div class="absolute inset-0 z-0 opacity-20">
+                <img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?auto=format&fit=crop&q=80&w=2070" class="w-full h-full object-cover filter blur-[1px]" alt="Customer support representatives">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-r from-medBlue-900 via-medBlue-900/95 to-transparent z-10"></div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+                <div class="lg:w-2/3">
+                    <span class="inline-flex items-center gap-2 bg-medBlue-500/20 border border-medBlue-400/30 text-emerald-300 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-6">
+                        <i class="fa-solid fa-headset text-[10px]"></i> HIPAA Compliant Support Center
+                    </span>
+                    <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight mb-6 leading-tight">
+                        We are Right by <br class="hidden sm:inline">
+                        <span class="text-transparent bg-clip-text bg-gradient-to-r from-medBlue-100 via-medBlue-400 to-emerald-300">Your Side</span>
+                    </h1>
+                    <p class="text-lg text-slate-300 max-w-xl mb-8 leading-relaxed">
+                        Have a claim question, registration issue, or need custom health program consulting? Get in touch with our certified benefits advisors.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CORE DUAL DIVISION SECTION -->
+        <div class="py-20 bg-white" id="form-section">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid lg:grid-cols-12 gap-16 items-start">
+                    
+                    <!-- LEFT COLUMN: DYNAMIC CONTACT ROUTING FORM (Lg: Col-span-7) -->
+                    <div class="lg:col-span-7 bg-slate-50 rounded-3xl p-8 border border-slate-200/60 shadow-xl shadow-slate-100">
+                        <span class="text-xs font-bold text-medBlue-600 uppercase tracking-widest block mb-2">Interactive Support Portal</span>
+                        <h2 class="text-3xl font-extrabold text-medBlue-900 mb-6">Submit Your Inquiry</h2>
+                        
+                        <!-- Role-based Dynamic Selector -->
+                        <div class="mb-8">
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-3">Please select your primary relationship:</label>
+                            <div class="grid grid-cols-3 gap-3">
+                                <button type="button" onclick="setContactRole('employee')" id="role-btn-employee" class="role-btn px-4 py-3 rounded-xl border text-xs font-bold transition-all text-center flex flex-col items-center gap-2 bg-medBlue-600 border-medBlue-600 text-white shadow-md">
+                                    <i class="fa-solid fa-user-tie text-lg"></i>
+                                    <span>Employee / Member</span>
+                                </button>
+                                <button type="button" onclick="setContactRole('hr')" id="role-btn-hr" class="role-btn px-4 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition-all text-center flex flex-col items-center gap-2 bg-white">
+                                    <i class="fa-solid fa-building text-lg text-slate-400"></i>
+                                    <span>Corporate HR</span>
+                                </button>
+                                <button type="button" onclick="setContactRole('underwriter')" id="role-btn-underwriter" class="role-btn px-4 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition-all text-center flex flex-col items-center gap-2 bg-white">
+                                    <i class="fa-solid fa-shield-halved text-lg text-slate-400"></i>
+                                    <span>Insurance Carrier</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Main Contact Form -->
+                        <form onsubmit="handleContactSubmit(event)" class="space-y-6">
+                            <div class="grid sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Full Name</label>
+                                    <input type="text" id="contact-name" class="w-full bg-white border border-slate-200 rounded-xl p-3.5 text-sm focus:ring-2 focus:ring-medBlue-500 outline-none" placeholder="Aarav Sharma" required>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Email Address</label>
+                                    <input type="email" id="contact-email" class="w-full bg-white border border-slate-200 rounded-xl p-3.5 text-sm focus:ring-2 focus:ring-medBlue-500 outline-none" placeholder="a.sharma@domain.com" required>
+                                </div>
+                            </div>
+
+                            <div class="grid sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Contact Phone Number</label>
+                                    <input type="tel" id="contact-phone" class="w-full bg-white border border-slate-200 rounded-xl p-3.5 text-sm focus:ring-2 focus:ring-medBlue-500 outline-none" placeholder="1 (800) 650-3163">
+                                </div>
+                                
+                                <!-- Dynamic Field: Changes based on selected role -->
+                                <div id="dynamic-field-container">
+                                    <label class="block text-xs font-bold text-slate-600 uppercase mb-2" id="dynamic-label">Employee Portal ID Number</label>
+                                    <input type="text" id="dynamic-input" class="w-full bg-white border border-slate-200 rounded-xl p-3.5 text-sm focus:ring-2 focus:ring-medBlue-500 outline-none" placeholder="e.g. EMP-1049" required>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Inquiry Category</label>
+                                <select id="contact-category" class="w-full bg-white border border-slate-200 rounded-xl p-3.5 text-sm focus:ring-2 focus:ring-medBlue-500 outline-none" required>
+                                    <option value="Portal Login Help">Portal Login Help</option>
+                                    <option value="Policy Claim Submission">Policy Claim Submission</option>
+                                    <option value="Corporate Benefits Consulting">Corporate Benefits Consulting</option>
+                                    <option value="Underwriter Integration">Underwriter Integration</option>
+                                    <option value="General Feedback">General Feedback</option>
+                                </select>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 uppercase mb-2">Detailed Message</label>
+                                <textarea id="contact-message" rows="5" class="w-full bg-white border border-slate-200 rounded-xl p-3.5 text-sm focus:ring-2 focus:ring-medBlue-500 outline-none" placeholder="How can our administration team help you today?" required></textarea>
+                            </div>
+
+                            <div class="flex items-center gap-3 bg-white p-4 rounded-xl border border-slate-200 text-[11px] text-slate-500">
+                                <i class="fa-solid fa-circle-info text-medBlue-500 text-sm"></i>
+                                <span>Under HIPAA regulations, this form utilizes secure database pipelines to safeguard all health insurance claims information.</span>
+                            </div>
+
+                            <button type="submit" class="w-full bg-medBlue-600 hover:bg-medBlue-700 text-white font-extrabold py-4 rounded-xl text-xs transition-all uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-medBlue-600/10">
+                                <i class="fa-solid fa-paper-plane"></i> Dispatch Secured Message
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- RIGHT COLUMN: INTERACTIVE OFFICE DIRECTORY & MAP DIRECT (Lg: Col-span-5) -->
+                    <div class="lg:col-span-5 space-y-8" id="support-centers">
+                        <div>
+                            <span class="text-xs font-bold text-medBlue-600 uppercase tracking-widest block mb-2">Corporate Directory</span>
+                            <h2 class="text-3xl font-extrabold text-medBlue-900 leading-tight">Our Support Centers</h2>
+                            <p class="text-slate-500 mt-2 text-sm leading-relaxed">Select any localized regional branch office to load mapped coordinate listings, live phone channels, and featured certified benefit advisors.</p>
+                        </div>
+
+                        <!-- Office Selector Tabs -->
+                        <div class="flex flex-wrap gap-2 p-1.5 bg-slate-100 border border-slate-200 rounded-xl">
+                            <button onclick="switchOffice('east')" id="btn-office-east" class="office-tab active px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-medBlue-600 text-white shadow-sm">
+                                East Coast HQ
+                            </button>
+                            <button onclick="switchOffice('west')" id="btn-office-west" class="office-tab px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:bg-slate-200/70">
+                                West Coast
+                            </button>
+                            <button onclick="switchOffice('central')" id="btn-office-central" class="office-tab px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:bg-slate-200/70">
+                                Central Hub
+                            </button>
+                        </div>
+
+                        <!-- Office Details Cards -->
+                        <div class="bg-slate-50 rounded-2xl border border-slate-200 p-6 space-y-6">
+                            
+                            <!-- Map placeholder aligning with ff2c85e66f0d0042c16aa15da4b5e372.webp visual curves -->
+                            <div class="relative rounded-xl overflow-hidden h-48 bg-slate-200 border-2 border-white shadow-md">
+                                <div class="absolute inset-0 bg-sky-100 flex items-center justify-center opacity-80 z-0">
+                                    <!-- Simple styled map illustration -->
+                                    <div class="absolute inset-0 bg-[radial-gradient(#0073b6_1px,transparent_1px)] [background-size:16px_16px]"></div>
+                                    <div class="w-16 h-16 rounded-full bg-medBlue-500/20 flex items-center justify-center animate-ping"></div>
+                                    <div class="absolute w-6 h-6 bg-emerald-400 rounded-full border-4 border-white flex items-center justify-center text-white text-[10px] shadow-lg shadow-emerald-400/30">
+                                        <i class="fa-solid fa-location-dot"></i>
+                                    </div>
+                                </div>
+                                <span class="absolute bottom-3 left-3 bg-medBlue-900/90 text-white text-[10px] font-bold px-3 py-1 rounded-full flex items-center gap-1">
+                                    <i class="fa-solid fa-map-location-dot"></i> Regional Map Focus
+                                </span>
+                            </div>
+
+                            <!-- Mapped details populated dynamic variables -->
+                            <div class="space-y-4">
+                                <div>
+                                    <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Office Location Address</span>
+                                    <p id="office-address" class="text-sm font-bold text-medBlue-900">74, Paradise Road, Office 99, Sec-5, USA</p>
+                                </div>
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Direct Line</span>
+                                        <p id="office-phone" class="text-xs font-bold text-emerald-600 mt-1">1 (800) 650-3163</p>
+                                    </div>
+                                    <div>
+                                        <span class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Operational Hours</span>
+                                        <p id="office-hours" class="text-xs font-bold text-slate-600 mt-1">08:00 AM - 06:00 PM EST</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Highlight advisor visual curve match -->
+                            <div class="pt-4 border-t border-slate-200 flex items-center gap-4">
+                                <div class="expert-img-clip w-16 h-16 overflow-hidden border-2 border-white shadow-md bg-slate-200">
+                                    <img id="office-advisor-pic" src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=300" class="w-full h-full object-cover" alt="Branch Director">
+                                </div>
+                                <div>
+                                    <span class="text-[9px] font-bold text-emerald-600 uppercase block tracking-wider">Branch Representative</span>
+                                    <h4 id="office-advisor-name" class="font-bold text-medBlue-900 text-sm">Sarah Jenkins</h4>
+                                    <p class="text-xs text-slate-500">Chief Executive Officer / Support Director</p>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- SYSTEM FAQS SECTION -->
+        <div class="py-20 bg-slate-100 border-t border-b border-slate-200" id="faq">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6">
+                <div class="text-center max-w-2xl mx-auto mb-16">
+                    <span class="text-xs font-bold text-medBlue-600 uppercase tracking-widest">Self-Service Center</span>
+                    <h2 class="text-3xl font-extrabold text-medBlue-900 mt-2">Frequently Asked Questions</h2>
+                    <p class="text-slate-500 mt-2 text-sm">Resolve questions immediately before filing custom requests using our system rules reference.</p>
+                </div>
+
+                <div class="space-y-4">
+                    
+                    <!-- Accordion 1 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion(1)" class="w-full flex justify-between items-center p-6 text-left font-bold text-medBlue-900 hover:text-medBlue-600 transition-colors text-sm sm:text-base">
+                            <span>How do I file medical claims through the Medicare Plus platform?</span>
+                            <i id="acc-icon-1" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform duration-300"></i>
+                        </button>
+                        <div id="acc-panel-1" class="hidden px-6 pb-6 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-4">
+                            You can easily file a dynamic claim by logging into the Employee Portal, choosing your active Policy plan, specifying the Medical Center/hospital name, entering the exact bill amount, and attaching details. The bill immediately enters the Manager Approval Queue.
+                        </div>
+                    </div>
+
+                    <!-- Accordion 2 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion(2)" class="w-full flex justify-between items-center p-6 text-left font-bold text-medBlue-900 hover:text-medBlue-600 transition-colors text-sm sm:text-base">
+                            <span>What is the standard claim reimbursement approval timeline?</span>
+                            <i id="acc-icon-2" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform duration-300"></i>
+                        </button>
+                        <div id="acc-panel-2" class="hidden px-6 pb-6 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-4">
+                            Unlike traditional spreadsheets that take 3-5 days, Medicare Plus processes validated portal claims rapidly. Once approved by the Corporate Manager, the Finance Manager receives a disbursement cue instantly, resolving settlements in under 24 hours.
+                        </div>
+                    </div>
+
+                    <!-- Accordion 3 -->
+                    <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+                        <button onclick="toggleAccordion(3)" class="w-full flex justify-between items-center p-6 text-left font-bold text-medBlue-900 hover:text-medBlue-600 transition-colors text-sm sm:text-base">
+                            <span>How does Medicare Plus ensure security compliance?</span>
+                            <i id="acc-icon-3" class="fa-solid fa-chevron-down text-slate-400 text-xs transition-transform duration-300"></i>
+                        </button>
+                        <div id="acc-panel-3" class="hidden px-6 pb-6 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-50 pt-4">
+                            We deploy strict role-restricted security boundaries. Employees, Admin, Managers, and Financial officers operate inside independent workspace sandboxes with encrypted credentials to prevent data leakages or manual manipulation.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- UNIFIED FOOTER -->
+    <footer class="bg-slate-900 text-white border-t border-slate-800 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 pb-12 border-b border-slate-800">
+                
+                <!-- Left Column -->
+                <div class="space-y-4">
+                    <div class="flex items-center">
+                        <div class="w-9 h-9 bg-medBlue-600 rounded-full flex items-center justify-center text-white mr-3">
+                            <i class="fa-solid fa-heart-pulse text-base"></i>
+                        </div>
+                        <span class="text-lg font-black tracking-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                    </div>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Authorized Medicare health benefit exchange and claims management systems designed for modern businesses. Providing secure digital processing parameters under compliance constraints.
+                    </p>
+                </div>
+
+                <!-- Column 2: Quick Links -->
+                <div>
+                    <h4 class="font-bold text-sm uppercase tracking-wider text-slate-300 mb-4">Quick Links</h4>
+                    <ul class="space-y-2 text-xs text-slate-400">
+                        <li><a href="index.html" class="hover:text-white transition-colors">Home Page</a></li>
+                        <li><a href="about.html" class="hover:text-white transition-colors">Our Story</a></li>
+                        <li><a href="about.html#objectives" class="hover:text-white transition-colors">Objectives</a></li>
+                        <li><a href="about.html#leadership" class="hover:text-white transition-colors">Leadership</a></li>
+                    </ul>
+                </div>
+
+                <!-- Column 3: Contact details -->
+                <div>
+                    <h4 class="font-bold text-sm uppercase tracking-wider text-slate-300 mb-4">CONTACT</h4>
+                    <ul class="space-y-3 text-xs text-slate-400">
+                        <li class="flex items-start gap-2">
+                            <i class="fa-solid fa-map-location-dot mt-0.5 text-medBlue-500"></i>
+                            <span>74, Paradise Road, Office 99, Sec-5, USA</span>
+                        </li>
+                        <li class="flex items-center gap-2 font-semibold text-slate-300">
+                            <i class="fa-solid fa-phone-volume text-medBlue-500"></i>
+                            <a href="tel:18006503163" class="hover:text-white">1 (800) 650-3163</a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Column 4: Newsletter Subscriber Info Form -->
+                <div>
+                    <h4 class="font-bold text-sm uppercase tracking-wider text-slate-300 mb-4">SUBSCRIBE</h4>
+                    <p class="text-xs text-slate-400 mb-4">Subscribe to receive system announcements & policy renewal alerts.</p>
+                    <form onsubmit="handleNewsletterSubmit(event)" class="flex flex-col sm:flex-row gap-2">
+                        <input type="email" id="newsletter-email" class="bg-slate-800 border border-slate-700 text-white rounded-lg px-3 py-2 text-xs focus:ring-1 focus:ring-medBlue-500 outline-none w-full" placeholder="Email Address" required>
+                        <button type="submit" class="bg-medBlue-600 hover:bg-medBlue-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition-colors whitespace-nowrap">Subscribe</button>
+                    </form>
+                </div>
+
+            </div>
+
+            <!-- Bottom footer line -->
+            <div class="flex flex-col sm:flex-row justify-between items-center pt-8 text-[11px] text-slate-500">
+                <p>&copy; 2026 Medicare Plus Insurance Portal. Managed & Protected System under ISO/IEC Standards.</p>
+                <div class="flex space-x-4 mt-4 sm:mt-0">
+                    <a href="#" class="hover:text-slate-300 transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-slate-300 transition-colors">Terms & Conditions</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- FLOATING LIVE AI CHAT ASSISTANT WIDGET -->
+    <div class="fixed bottom-6 right-6 z-50">
+        <!-- Floating Toggle Button -->
+        <button onclick="toggleChat()" class="w-14 h-14 bg-medBlue-600 hover:bg-medBlue-700 text-white rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 relative group">
+            <i class="fa-solid fa-comments text-xl group-hover:scale-110 transition-transform"></i>
+            <span class="absolute -top-1 -right-1 w-4.5 h-4.5 bg-emerald-500 rounded-full border-2 border-white animate-pulse"></span>
+        </button>
+
+        <!-- Chat Container Window -->
+        <div id="chat-window" class="hidden absolute bottom-18 right-0 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-slate-100 overflow-hidden flex flex-col z-50">
+            <!-- Header -->
+            <div class="bg-medBlue-900 text-white p-4 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-8 h-8 bg-emerald-500/15 rounded-full flex items-center justify-center text-emerald-400 text-sm">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black">Medicare Assistant</h4>
+                        <span class="text-[9px] text-emerald-400 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online & Secure
+                        </span>
+                    </div>
+                </div>
+                <button onclick="toggleChat()" class="text-slate-300 hover:text-white">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Message List -->
+            <div id="chat-messages" class="p-4 h-64 overflow-y-auto space-y-3 bg-slate-50 text-xs chat-scroll">
+                <div class="bg-white border border-slate-200 rounded-xl p-3 max-w-[85%] text-slate-700">
+                    Hello! I'm your Medicare Plus AI Assistant. How can I help you today? Feel free to select a prompt below or type your question.
+                </div>
+            </div>
+
+            <!-- Quick Action Prompts -->
+            <div class="p-2.5 bg-white border-t border-slate-100 flex gap-1.5 overflow-x-auto hide-scrollbar">
+                <button onclick="sendQuickPrompt('How to submit a claim?')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">How to claim?</button>
+                <button onclick="sendQuickPrompt('How do I log in?')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Portal Login</button>
+                <button onclick="sendQuickPrompt('Check coverage plans')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold px-3 py-1.5 rounded-lg whitespace-nowrap">Plans</button>
+            </div>
+
+            <!-- Input Box -->
+            <form onsubmit="handleChatSubmit(event)" class="border-t border-slate-100 p-3 bg-white flex gap-2">
+                <input type="text" id="chat-input" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:ring-1 focus:ring-medBlue-500 outline-none" placeholder="Type here...">
+                <button type="submit" class="bg-medBlue-600 hover:bg-medBlue-700 text-white rounded-xl px-3 flex items-center justify-center">
+                    <i class="fa-solid fa-paper-plane text-xs"></i>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- NOTIFICATION SYSTEM TOAST -->
+    <div id="contact-toast" class="fixed bottom-6 right-6 z-50 bg-slate-950 text-white rounded-xl shadow-2xl border border-slate-800 p-4 max-w-sm flex items-center gap-3 transition-all duration-300 transform translate-y-20 opacity-0">
+        <div class="w-8 h-8 bg-emerald-500/10 text-emerald-400 rounded-full flex items-center justify-center text-sm flex-shrink-0">
+            <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <div>
+            <p id="toast-text" class="text-xs font-bold leading-normal">Form inquiry received!</p>
+        </div>
+    </div>
+
+
+    <!-- INTERACTIVE SCRIPT WORKFLOWS -->
+    <script>
+        // LIVE FORM ROLE CHANGER
+        let activeRole = 'employee';
+        
+        function setContactRole(role) {
+            activeRole = role;
+            
+            // Toggle active visual design elements on role tabs
+            document.querySelectorAll('.role-btn').forEach(btn => {
+                btn.className = "role-btn px-4 py-3 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 text-xs font-bold transition-all text-center flex flex-col items-center gap-2 bg-white";
+                const icon = btn.querySelector('i');
+                if (icon) icon.className = icon.className.replace('text-emerald-400', 'text-slate-400').replace('text-white', 'text-slate-400');
+            });
+
+            const activeBtn = document.getElementById(`role-btn-${role}`);
+            activeBtn.className = "role-btn px-4 py-3 rounded-xl border text-xs font-bold transition-all text-center flex flex-col items-center gap-2 bg-medBlue-600 border-medBlue-600 text-white shadow-md";
+            
+            // Render specific configuration form labels and rules dynamically
+            const labelEl = document.getElementById('dynamic-label');
+            const inputEl = document.getElementById('dynamic-input');
+
+            if (role === 'employee') {
+                labelEl.innerText = "Employee Portal ID Number";
+                inputEl.placeholder = "e.g. EMP-1049";
+                inputEl.setAttribute('required', 'true');
+            } else if (role === 'hr') {
+                labelEl.innerText = "Corporate Company Name";
+                inputEl.placeholder = "e.g. Acme Health Corp";
+                inputEl.removeAttribute('required');
+            } else if (role === 'underwriter') {
+                labelEl.innerText = "Insurance Carrier License ID";
+                inputEl.placeholder = "e.g. UNDER-COMP-101";
+                inputEl.setAttribute('required', 'true');
+            }
+        }
+
+        // DYNAMIC OFFICE DIRECTORY SWITCHER STATE
+        const officeDatabase = {
+            east: {
+                address: "74, Paradise Road, Office 99, Sec-5, USA",
+                phone: "1 (800) 650-3163",
+                hours: "08:00 AM - 06:00 PM EST",
+                advisorName: "Sarah Jenkins",
+                advisorPic: "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=300"
+            },
+            west: {
+                address: "320 Pine Street, Floor 14, San Francisco, CA 94104",
+                phone: "1 (800) 650-0922",
+                hours: "09:00 AM - 05:00 PM PST",
+                advisorName: "David Vance, PharmD",
+                advisorPic: "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&q=80&w=300"
+            },
+            central: {
+                address: "401 North Michigan Avenue, Chicago, IL 60611",
+                phone: "1 (800) 650-4491",
+                hours: "08:30 AM - 05:30 PM CST",
+                advisorName: "Elena Rostova",
+                advisorPic: "https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=300"
+            }
+        };
+
+        function switchOffice(branchKey) {
+            // Un-highlight all buttons
+            document.querySelectorAll('.office-tab').forEach(tab => {
+                tab.className = "office-tab px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 text-slate-600 hover:bg-slate-200/70";
+            });
+
+            // Highlight chosen
+            const activeTab = document.getElementById(`btn-office-${branchKey}`);
+            activeTab.className = "office-tab active px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 bg-medBlue-600 text-white shadow-sm";
+
+            // Map corresponding details
+            const data = officeDatabase[branchKey];
+            document.getElementById('office-address').innerText = data.address;
+            document.getElementById('office-phone').innerText = data.phone;
+            document.getElementById('office-hours').innerText = data.hours;
+            document.getElementById('office-advisor-name').innerText = data.advisorName;
+            document.getElementById('office-advisor-pic').src = data.advisorPic;
+        }
+
+        // ACCORDION TOGGLERS
+        function toggleAccordion(id) {
+            const panel = document.getElementById(`acc-panel-${id}`);
+            const icon = document.getElementById(`acc-icon-${id}`);
+            
+            if (panel.classList.contains('hidden')) {
+                panel.classList.remove('hidden');
+                icon.classList.add('rotate-180');
+            } else {
+                panel.classList.add('hidden');
+                icon.classList.remove('rotate-180');
+            }
+        }
+
+        // SUBMIT TOAST ALERTS
+        function handleContactSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('contact-name').value;
+            showToast(`Thank you, ${name}! Your inquiry has been routed dynamically to our benefits team.`, "success");
+
+            // Reset Form Fields
+            document.getElementById('contact-name').value = '';
+            document.getElementById('contact-email').value = '';
+            document.getElementById('contact-phone').value = '';
+            document.getElementById('contact-message').value = '';
+            if (document.getElementById('dynamic-input')) {
+                document.getElementById('dynamic-input').value = '';
+            }
+        }
+
+        function handleNewsletterSubmit(e) {
+            e.preventDefault();
+            document.getElementById('newsletter-email').value = '';
+            showToast("Subscription successful! Check your email for announcements.", "success");
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('contact-toast');
+            const text = document.getElementById('toast-text');
+            text.innerText = message;
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+                toast.classList.remove('translate-y-0', 'opacity-100');
+            }, 3500);
+        }
+
+        // FLOATING CHAT AGENT TRIGGERS
+        function toggleChat() {
+            const windowEl = document.getElementById('chat-window');
+            windowEl.classList.toggle('hidden');
+        }
+
+        function appendMessage(sender, text, isUser = false) {
+            const container = document.getElementById('chat-messages');
+            const msgNode = document.createElement('div');
+            
+            if (isUser) {
+                msgNode.className = "bg-medBlue-600 text-white rounded-xl p-3 max-w-[85%] ml-auto text-right";
+            } else {
+                msgNode.className = "bg-white border border-slate-200 rounded-xl p-3 max-w-[85%] text-slate-700";
+            }
+            msgNode.innerText = text;
+            container.appendChild(msgNode);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function handleChatSubmit(e) {
+            e.preventDefault();
+            const inputEl = document.getElementById('chat-input');
+            const message = inputEl.value.trim();
+            if (!message) return;
+
+            appendMessage('You', message, true);
+            inputEl.value = '';
+
+            // Generate Automated Mock Response Logic
+            setTimeout(() => {
+                generateAIResponse(message);
+            }, 800);
+        }
+
+        function sendQuickPrompt(promptText) {
+            appendMessage('You', promptText, true);
+            setTimeout(() => {
+                generateAIResponse(promptText);
+            }, 800);
+        }
+
+        function generateAIResponse(userMessage) {
+            const query = userMessage.toLowerCase();
+            let response = "I'm a secure helper assistant. For this detail, you can submit the Dynamic Contact Form on the left and our administration team will answer directly!";
+
+            if (query.includes('claim')) {
+                response = "To file a claim, log in to your Member Portal, navigate to 'File Medical Claim' card, select your insurance policy, and submit your hospital invoice amount.";
+            } else if (query.includes('log') || query.includes('portal')) {
+                response = "You can access the portal directly using the 'Portal Access' buttons at the top or by navigating to index.html with '?login=true' set in the URL.";
+            } else if (query.includes('plan') || query.includes('coverage')) {
+                response = "We support Corporate Cover, Senior Medicare, Accidental Trauma Rehab, and Critical Illness Confinement daily benefit policies.";
+            }
+
+            appendMessage('Assistant', response);
+        }
+    </script>
+</body>
+</html>

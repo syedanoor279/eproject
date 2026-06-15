@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Manage Departments</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Admin Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="admin-dashboard.html" class="hover:text-medBlue-600 transition-colors">Dashboard</a>
+                    <a href="#" class="text-medBlue-600 bg-medBlue-50 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5"><i class="fa-solid fa-network-wired text-xs"></i> Departments</a>
+                    <a href="admin-employees.html" class="hover:text-medBlue-600 transition-colors">Employees</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-bell text-xl"></i></button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-slate-800 rounded-full flex items-center justify-center text-white text-sm font-bold"><i class="fa-solid fa-users-gear text-sm"></i></div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Super Admin</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">ADM-001</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Breadcrumbs -->
+            <nav class="mb-6">
+                <ol class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <li><a href="admin-dashboard.html" class="hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-house mr-1"></i>Dashboard</a></li>
+                    <li><i class="fa-solid fa-chevron-right text-[8px]"></i></li>
+                    <li class="text-medBlue-600 font-bold">Manage Departments</li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight flex items-center gap-3">
+                    <div class="w-10 h-10 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-network-wired"></i></div>
+                    Department Management
+                </h1>
+                <p class="text-slate-500 mt-2 text-sm">Create and manage organizational departments. Employees are mapped to these departments during registration.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                
+                <!-- LEFT COLUMN: Add/Edit Form -->
+                <div class="lg:col-span-1">
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200/80 sticky top-28">
+                        
+                        <div class="flex items-center justify-between mb-6 pb-4 border-b border-slate-100">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center text-lg" id="form-icon"><i class="fa-solid fa-plus"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base" id="form-title">Add Department</h3>
+                                    <p class="text-xs text-slate-400" id="form-subtitle">Create a new org department</p>
+                                </div>
+                            </div>
+                            <button id="cancel-edit-btn" onclick="resetFormMode()" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold px-3 py-1.5 rounded-lg text-xs transition-all flex items-center gap-1">
+                                <i class="fa-solid fa-xmark"></i> Cancel
+                            </button>
+                        </div>
+
+                        <form id="deptForm" onsubmit="handleDeptSubmit(event)" class="space-y-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Department Name <span class="text-rose-500">*</span></label>
+                                <input type="text" id="dept-name" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-all" placeholder="e.g. Human Resources" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Department Code</label>
+                                <input type="text" id="dept-code" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-all" placeholder="e.g. HR-01">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Head of Department (HOD)</label>
+                                <input type="text" id="dept-hod" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-all" placeholder="e.g. Sunita Kumari">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Description</label>
+                                <textarea id="dept-desc" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-500 focus:border-slate-500 transition-all resize-none" placeholder="Optional brief description..."></textarea>
+                            </div>
+                            
+                            <button type="submit" id="submit-btn" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-lg text-sm transition-all flex items-center justify-center gap-2 shadow-md">
+                                <i class="fa-solid fa-plus"></i> <span id="submit-btn-text">Add Department</span>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Department List -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200/80">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="font-bold text-medBlue-900 text-lg flex items-center gap-2"><i class="fa-solid fa-list text-slate-400"></i> Existing Departments</h3>
+                            <span class="text-xs font-bold text-slate-500 bg-slate-100 px-3 py-1 rounded-full" id="dept-count">4 Departments</span>
+                        </div>
+                        
+                        <div id="dept-list" class="space-y-4">
+                            <!-- Dynamically populated -->
+                        </div>
+
+                        <div id="no-depts" class="hidden text-center py-16">
+                            <i class="fa-solid fa-folder-open text-4xl text-slate-200 mb-4 block"></i>
+                            <h3 class="text-lg font-bold text-slate-500 mb-1">No Departments Yet</h3>
+                            <p class="text-sm text-slate-400">Use the form on the left to add your first department.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Documentation</a>
+                <a href="feedback.html" class="hover:text-medBlue-600 transition-colors">Feedback</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <script>
+        // ==================== DUMMY DATA ====================
+        let departmentsData = [
+            { id: 1, name: 'IT', code: 'IT-01', hod: 'Rakesh Verma', desc: 'Handles technology infrastructure and software development.' },
+            { id: 2, name: 'Human Resources', code: 'HR-01', hod: 'Sunita Kumari', desc: 'Manages employee relations, recruitment, and policies.' },
+            { id: 3, name: 'Finance', code: 'FIN-01', hod: 'Vikram Malhotra', desc: 'Oversees financial planning, accounting, and claim settlements.' },
+            { id: 4, name: 'Marketing', code: 'MKT-01', hod: 'Anil Kapoor', desc: 'Responsible for brand strategy and corporate communications.' }
+        ];
+        let editingId = null;
+
+        // ==================== RENDER LIST ====================
+        function renderDepartments() {
+            const list = document.getElementById('dept-list');
+            const noDepts = document.getElementById('no-depts');
+            const countEl = document.getElementById('dept-count');
+            
+            countEl.textContent = `${departmentsData.length} Department${departmentsData.length !== 1 ? 's' : ''}`;
+
+            if (departmentsData.length === 0) {
+                list.innerHTML = '';
+                noDepts.classList.remove('hidden');
+                return;
+            }
+            noDepts.classList.add('hidden');
+
+            list.innerHTML = departmentsData.map(dept => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-5 hover:border-slate-300 transition-all group ${editingId === dept.id ? 'ring-2 ring-slate-500 border-slate-500 bg-slate-100' : ''}">
+                    <div class="flex flex-col sm:flex-row justify-between items-start gap-4">
+                        <div class="flex items-start gap-4">
+                            <div class="w-12 h-12 bg-white border border-slate-200 text-slate-600 rounded-xl flex items-center justify-center text-lg flex-shrink-0 shadow-sm">
+                                <i class="fa-solid fa-network-wired"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h4 class="text-base font-bold text-slate-900">${dept.name}</h4>
+                                    <span class="text-[9px] font-bold text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded">${dept.code || 'N/A'}</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mb-1.5"><i class="fa-solid fa-user-tie text-[10px] mr-1"></i> HOD: ${dept.hod || 'Not Assigned'}</p>
+                                <p class="text-xs text-slate-400 leading-relaxed">${dept.desc || 'No description provided.'}</p>
+                            </div>
+                        </div>
+                        <div class="flex gap-2 flex-shrink-0 sm:mt-1">
+                            <button onclick="editDepartment(${dept.id})" class="bg-white border border-slate-200 hover:bg-medBlue-50 hover:border-medBlue-300 text-medBlue-700 font-semibold px-4 py-2 rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-pen-to-square"></i> Edit
+                            </button>
+                            <button onclick="deleteDepartment(${dept.id}, '${dept.name}')" class="bg-white border border-slate-200 hover:bg-rose-50 hover:border-rose-300 text-rose-700 font-semibold px-4 py-2 rounded-lg text-xs transition-all flex items-center gap-1.5 shadow-sm">
+                                <i class="fa-solid fa-trash-can"></i> Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== FORM SUBMIT ====================
+        function handleDeptSubmit(e) {
+            e.preventDefault();
+            const name = document.getElementById('dept-name').value.trim();
+            const code = document.getElementById('dept-code').value.trim();
+            const hod = document.getElementById('dept-hod').value.trim();
+            const desc = document.getElementById('dept-desc').value.trim();
+
+            if (!name) {
+                showToast('Department Name is required.', 'error');
+                return;
+            }
+
+            if (editingId) {
+                const index = departmentsData.findIndex(d => d.id === editingId);
+                if (index !== -1) {
+                    departmentsData[index] = { id: editingId, name, code, hod, desc };
+                }
+                showToast(`"${name}" department updated successfully!`, 'success');
+            } else {
+                const newId = departmentsData.length > 0 ? Math.max(...departmentsData.map(d => d.id)) + 1 : 1;
+                departmentsData.push({ id: newId, name, code, hod, desc });
+                showToast(`"${name}" department added successfully!`, 'success');
+            }
+
+            resetFormMode();
+            renderDepartments();
+        }
+
+        // ==================== EDIT ====================
+        function editDepartment(id) {
+            const dept = departmentsData.find(d => d.id === id);
+            if (!dept) return;
+
+            editingId = id;
+            document.getElementById('dept-name').value = dept.name;
+            document.getElementById('dept-code').value = dept.code || '';
+            document.getElementById('dept-hod').value = dept.hod || '';
+            document.getElementById('dept-desc').value = dept.desc || '';
+
+            // UI Updates
+            document.getElementById('form-title').textContent = `Editing: ${dept.name}`;
+            document.getElementById('form-subtitle').textContent = 'Modify details and save';
+            document.getElementById('form-icon').innerHTML = '<i class="fa-solid fa-pen-to-square"></i>';
+            document.getElementById('form-icon').className = 'w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-lg';
+            document.getElementById('submit-btn-text').textContent = 'Update Department';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('cancel-edit-btn').classList.add('flex');
+
+            renderDepartments();
+            document.getElementById('deptForm').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ==================== DELETE ====================
+        function deleteDepartment(id, name) {
+            departmentsData = departmentsData.filter(d => d.id !== id);
+            renderDepartments();
+            showToast(`"${name}" department has been removed.`, 'error');
+
+            if (editingId === id) {
+                resetFormMode();
+            }
+        }
+
+        // ==================== RESET FORM ====================
+        function resetFormMode() {
+            editingId = null;
+            document.getElementById('deptForm').reset();
+            
+            document.getElementById('form-title').textContent = 'Add Department';
+            document.getElementById('form-subtitle').textContent = 'Create a new org department';
+            document.getElementById('form-icon').innerHTML = '<i class="fa-solid fa-plus"></i>';
+            document.getElementById('form-icon').className = 'w-10 h-10 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center text-lg';
+            document.getElementById('submit-btn-text').textContent = 'Add Department';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('cancel-edit-btn').classList.remove('flex');
+
+            renderDepartments();
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        function handleLogout() {
+            showToast('Admin logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+
+        // ==================== INIT ====================
+        renderDepartments();
+    </script>
+</body>
+</html>

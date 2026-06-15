@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Claim Status</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Corporate Health Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="dashboard.html" class="hover:text-medBlue-600 transition-colors">Dashboard</a>
+                    <a href="search-policy.html" class="hover:text-medBlue-600 transition-colors">Search Policy</a>
+                    <a href="#" class="text-medBlue-600 bg-medBlue-50 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5"><i class="fa-solid fa-receipt text-xs"></i> My Claims</a>
+                    <a href="profile.html" class="hover:text-medBlue-600 transition-colors">My Profile</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-medBlue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">AS</div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Aarav Sharma</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">EMP-1049</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Breadcrumbs -->
+            <nav class="mb-6">
+                <ol class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <li><a href="dashboard.html" class="hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-house mr-1"></i>Dashboard</a></li>
+                    <li><i class="fa-solid fa-chevron-right text-[8px]"></i></li>
+                    <li class="text-medBlue-600 font-bold">Claim Status Tracker</li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight flex items-center gap-3">
+                        <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-clock-rotate-left"></i></div>
+                        My Claims & Status
+                    </h1>
+                    <p class="text-slate-500 mt-2 text-sm">Track live status of your submitted medical bills from Manager approval to Finance settlement.</p>
+                </div>
+                <button onclick="window.location.href='dashboard.html'" class="bg-medBlue-600 hover:bg-medBlue-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition-all shadow-md flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> File New Claim
+                </button>
+            </div>
+
+            <!-- STATUS METRICS ROW -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Total Filed</p>
+                    <p class="text-2xl font-extrabold text-medBlue-900" id="stat-total">4</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Pending Manager</p>
+                    <p class="text-2xl font-extrabold text-amber-600" id="stat-pending-mgr">1</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Pending Finance</p>
+                    <p class="text-2xl font-extrabold text-sky-600" id="stat-pending-fin">1</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Settled / Credited</p>
+                    <p class="text-2xl font-extrabold text-emerald-600" id="stat-settled">1</p>
+                </div>
+            </div>
+
+            <!-- FILTERS -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 mb-6 flex flex-col sm:flex-row gap-4 items-center">
+                <div class="relative flex-1 w-full">
+                    <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 text-sm"></i>
+                    <input type="text" id="search-claim" onkeyup="filterClaims()" class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-2.5 text-sm focus:ring-2 focus:ring-medBlue-500" placeholder="Search by Claim ID or Hospital...">
+                </div>
+                <select id="filter-status" onchange="filterClaims()" class="w-full sm:w-48 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 appearance-none">
+                    <option value="">All Status</option>
+                    <option>Pending Manager</option>
+                    <option>Manager Approved</option>
+                    <option>Pending Finance</option>
+                    <option>Settled</option>
+                    <option>Rejected</option>
+                </select>
+            </div>
+
+            <!-- CLAIMS LIST -->
+            <div id="claims-list" class="space-y-5">
+                <!-- Dynamically populated -->
+            </div>
+            
+            <div id="no-claims" class="hidden text-center py-16 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+                <i class="fa-solid fa-receipt text-4xl text-slate-200 mb-4 block"></i>
+                <h3 class="text-lg font-bold text-slate-500 mb-1">No Claims Found</h3>
+                <p class="text-sm text-slate-400">Adjust your filters or file a new claim.</p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Help Center</a>
+                <a href="feedback.html" class="hover:text-medBlue-600 transition-colors">Feedback</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <script>
+        // ==================== DUMMY DATA ====================
+        const claimsData = [
+            {
+                id: 'CLM-20451', hospital: 'St. Jude General Hospital', amount: 1250, date: 'Jan 15, 2025',
+                reason: 'Emergency appendix surgery and 3-day hospitalization recovery stay.',
+                status: 'Settled', currentStep: 4
+            },
+            {
+                id: 'CLM-20502', hospital: 'MedStar Health Clinic', amount: 780, date: 'Feb 02, 2025',
+                reason: 'Outpatient diagnostic tests including MRI and blood work.',
+                status: 'Pending Finance', currentStep: 3
+            },
+            {
+                id: 'CLM-20589', hospital: 'City Diagnostics Center', amount: 340, date: 'Feb 18, 2025',
+                reason: 'Routine dental surgery (wisdom tooth extraction) under local anesthesia.',
+                status: 'Pending Manager', currentStep: 2
+            },
+            {
+                id: 'CLM-20615', hospital: 'Apollo Pharmacy', amount: 95, date: 'Mar 01, 2025',
+                reason: 'Prescribed medication for viral fever and general consultation.',
+                status: 'Rejected', currentStep: 2
+            }
+        ];
+
+        // ==================== RENDER CLAIMS ====================
+        function renderClaims(data) {
+            const list = document.getElementById('claims-list');
+            const noClaims = document.getElementById('no-claims');
+
+            if (data.length === 0) {
+                list.innerHTML = '';
+                noClaims.classList.remove('hidden');
+                return;
+            }
+
+            noClaims.classList.add('hidden');
+
+            list.innerHTML = data.map(claim => {
+                // Status Badge Config
+                let badgeClass = '';
+                let badgeIcon = '';
+                switch(claim.status) {
+                    case 'Pending Manager': badgeClass = 'bg-amber-100 text-amber-700'; badgeIcon = 'fa-clock'; break;
+                    case 'Manager Approved': badgeClass = 'bg-sky-100 text-sky-700'; badgeIcon = 'fa-check'; break;
+                    case 'Pending Finance': badgeClass = 'bg-sky-100 text-sky-700'; badgeIcon = 'fa-wallet'; break;
+                    case 'Settled': badgeClass = 'bg-emerald-100 text-emerald-700'; badgeIcon = 'fa-circle-check'; break;
+                    case 'Rejected': badgeClass = 'bg-rose-100 text-rose-700'; badgeIcon = 'fa-circle-xmark'; break;
+                }
+
+                // Tracker Config
+                const isRejected = claim.status === 'Rejected';
+                const step1 = 'bg-emerald-500 text-white';
+                const line1 = claim.currentStep >= 2 ? 'bg-emerald-500' : 'bg-slate-200';
+                const step2 = claim.currentStep >= 2 ? (isRejected ? 'bg-rose-500 text-white' : 'bg-emerald-500 text-white') : 'bg-slate-200 text-slate-400';
+                const line2 = claim.currentStep >= 3 ? 'bg-emerald-500' : 'bg-slate-200';
+                const step3 = claim.currentStep >= 3 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-400';
+                const line3 = claim.currentStep >= 4 ? 'bg-emerald-500' : 'bg-slate-200';
+                const step4 = claim.currentStep >= 4 ? 'bg-emerald-500 text-white' : 'bg-slate-200 text-slate-400';
+
+                return `
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 hover:shadow-lg transition-shadow">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-5 pb-5 border-b border-dashed border-slate-100">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-medBlue-50 text-medBlue-600 rounded-xl flex items-center justify-center text-xl flex-shrink-0">
+                                <i class="fa-solid fa-receipt"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="text-base font-bold text-medBlue-900">${claim.id}</h3>
+                                    <span class="text-[10px] font-bold ${badgeClass} px-2.5 py-1 rounded-full uppercase tracking-wider flex items-center gap-1">
+                                        <i class="fa-solid ${badgeIcon} text-[8px]"></i> ${claim.status}
+                                    </span>
+                                </div>
+                                <p class="text-sm text-slate-500"><i class="fa-solid fa-hospital text-xs mr-1"></i> ${claim.hospital}</p>
+                            </div>
+                        </div>
+                        <div class="text-left lg:text-right">
+                            <p class="text-xl font-extrabold text-slate-900">$${claim.amount.toFixed(2)}</p>
+                            <p class="text-xs text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i> Filed on: ${claim.date}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-5">
+                        <p class="text-xs text-slate-500 leading-relaxed"><span class="font-bold text-slate-700">Reason:</span> ${claim.reason}</p>
+                    </div>
+
+                    <!-- Pipeline Tracker -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-100">
+                        <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-3">Approval Pipeline</p>
+                        <div class="flex items-center justify-between relative">
+                            <!-- Step 1 -->
+                            <div class="flex flex-col items-center z-10">
+                                <div class="w-8 h-8 ${step1} rounded-full flex items-center justify-center text-xs shadow-sm"><i class="fa-solid fa-paper-plane"></i></div>
+                                <p class="text-[9px] font-bold text-slate-600 mt-1.5 text-center">Submitted</p>
+                            </div>
+                            <div class="flex-1 h-1 ${line1} mx-1 rounded-full transition-all"></div>
+                            <!-- Step 2 -->
+                            <div class="flex flex-col items-center z-10">
+                                <div class="w-8 h-8 ${step2} rounded-full flex items-center justify-center text-xs shadow-sm">
+                                    ${isRejected ? '<i class="fa-solid fa-xmark"></i>' : '<i class="fa-solid fa-stamp"></i>'}
+                                </div>
+                                <p class="text-[9px] font-bold ${isRejected ? 'text-rose-600' : 'text-slate-600'} mt-1.5 text-center">${isRejected ? 'Rejected' : 'Manager'}</p>
+                            </div>
+                            <div class="flex-1 h-1 ${line2} mx-1 rounded-full transition-all"></div>
+                            <!-- Step 3 -->
+                            <div class="flex flex-col items-center z-10">
+                                <div class="w-8 h-8 ${step3} rounded-full flex items-center justify-center text-xs shadow-sm"><i class="fa-solid fa-wallet"></i></div>
+                                <p class="text-[9px] font-bold text-slate-600 mt-1.5 text-center">Finance</p>
+                            </div>
+                            <div class="flex-1 h-1 ${line3} mx-1 rounded-full transition-all"></div>
+                            <!-- Step 4 -->
+                            <div class="flex flex-col items-center z-10">
+                                <div class="w-8 h-8 ${step4} rounded-full flex items-center justify-center text-xs shadow-sm"><i class="fa-solid fa-building-columns"></i></div>
+                                <p class="text-[9px] font-bold text-slate-600 mt-1.5 text-center">Credited</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== FILTER & SEARCH ====================
+        function filterClaims() {
+            const keyword = document.getElementById('search-claim').value.toLowerCase();
+            const status = document.getElementById('filter-status').value;
+
+            const filtered = claimsData.filter(c => {
+                const matchKeyword = !keyword || c.id.toLowerCase().includes(keyword) || c.hospital.toLowerCase().includes(keyword);
+                const matchStatus = !status || c.status === status;
+                return matchKeyword && matchStatus;
+            });
+
+            renderClaims(filtered);
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        function handleLogout() {
+            showToast('You have been logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+
+        // ==================== INIT ====================
+        renderClaims(claimsData);
+    </script>
+</body>
+</html>

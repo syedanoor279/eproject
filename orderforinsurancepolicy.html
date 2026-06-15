@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Order for Insurance Policy</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Corporate Health Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="dashboard.html" class="hover:text-medBlue-600 transition-colors">Dashboard</a>
+                    <a href="search-policy.html" class="hover:text-medBlue-600 transition-colors">Search Policy</a>
+                    <a href="profile.html" class="hover:text-medBlue-600 transition-colors">My Profile</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-medBlue-600 rounded-full flex items-center justify-center text-white text-sm font-bold">AS</div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Aarav Sharma</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">EMP-1049</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Breadcrumbs -->
+            <nav class="mb-6">
+                <ol class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <li><a href="dashboard.html" class="hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-house mr-1"></i>Dashboard</a></li>
+                    <li><i class="fa-solid fa-chevron-right text-[8px]"></i></li>
+                    <li><a href="search-policy.html" class="hover:text-medBlue-600 transition-colors">Search Policy</a></li>
+                    <li><i class="fa-solid fa-chevron-right text-[8px]"></i></li>
+                    <li class="text-medBlue-600 font-bold">Order for Insurance</li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight flex items-center gap-3">
+                    <div class="w-10 h-10 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-file-invoice"></i></div>
+                    Order for Insurance Policy
+                </h1>
+                <p class="text-slate-500 mt-2 text-sm">Select a policy and submit your request. The Admin will review your application and assign the policy to your profile.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                
+                <!-- LEFT COLUMN: Request Form -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200/80">
+                        
+                        <!-- Error Box -->
+                        <div id="error-box" class="hidden mb-6 bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold px-4 py-3 rounded-xl flex items-center gap-2">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span id="error-text">Please select a policy.</span>
+                        </div>
+
+                        <form id="orderForm" onsubmit="handleOrderSubmit(event)" class="space-y-6">
+                            
+                            <!-- Section 1: Policy Selection -->
+                            <div class="border-b border-slate-100 pb-6">
+                                <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2"><i class="fa-solid fa-shield-heart text-medBlue-500"></i> Policy Selection</h3>
+                                <div class="grid sm:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Select Policy Plan <span class="text-rose-500">*</span></label>
+                                        <select id="req-policy" onchange="autoFillCompany()" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 appearance-none" required>
+                                            <option value="">-- Choose a Policy --</option>
+                                            <option value="Corporate Cover Premium" data-company="BlueShield Corp.">Corporate Cover Premium</option>
+                                            <option value="Medicare Standard Plus" data-company="UnitedHealth Inc.">Medicare Standard Plus</option>
+                                            <option value="Accident Assist Pro" data-company="CignaPlan Ltd.">Accident Assist Pro</option>
+                                            <option value="Critical Care Shield" data-company="AetnaCorp Health">Critical Care Shield</option>
+                                            <option value="Hospital Confinement Allowance" data-company="BlueShield Corp.">Hospital Confinement Allowance</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Insurance Company</label>
+                                        <input type="text" id="req-company" class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-sm font-medium text-slate-500 cursor-not-allowed" placeholder="Auto-filled based on policy" disabled>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Coverage Type Required <span class="text-rose-500">*</span></label>
+                                        <select id="req-coverage-type" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 appearance-none" required>
+                                            <option value="">-- Select Type --</option>
+                                            <option>Individual</option>
+                                            <option>Family Floater</option>
+                                            <option>Employee + Spouse</option>
+                                            <option>Employee + Children</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Sum Insured (Coverage Limit)</label>
+                                        <select id="req-sum-insured" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 appearance-none">
+                                            <option>$50,000</option>
+                                            <option>$100,000</option>
+                                            <option>$200,000</option>
+                                            <option>$500,000</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 2: Reason for Request -->
+                            <div class="border-b border-slate-100 pb-6">
+                                <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2"><i class="fa-solid fa-message text-amber-500"></i> Request Details</h3>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Reason for Request <span class="text-rose-500">*</span></label>
+                                    <textarea id="req-reason" rows="4" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 resize-none" placeholder="e.g. I need better family coverage as my current plan is individual. My parents are senior citizens and require medical support." required></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Section 3: Dependent Details (Optional) -->
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-base mb-4 flex items-center gap-2"><i class="fa-solid fa-user-group text-emerald-500"></i> Dependent Details (If Family Floater)</h3>
+                                <div id="dependents-container" class="space-y-4">
+                                    <div class="grid grid-cols-5 gap-3 items-end bg-slate-50 border border-slate-200 rounded-xl p-4 dependent-row">
+                                        <div class="col-span-2">
+                                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Full Name</label>
+                                            <input type="text" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-medBlue-500" placeholder="Dependent Name">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Age</label>
+                                            <input type="number" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-medBlue-500" placeholder="Age">
+                                        </div>
+                                        <div>
+                                            <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Relationship</label>
+                                            <select class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-medBlue-500 appearance-none">
+                                                <option>Spouse</option>
+                                                <option>Child</option>
+                                                <option>Parent</option>
+                                            </select>
+                                        </div>
+                                        <div class="flex items-center justify-center">
+                                            <button type="button" onclick="removeDependent(this)" class="text-slate-400 hover:text-rose-500 transition-colors mt-4"><i class="fa-solid fa-trash-can"></i></button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="button" onclick="addDependent()" class="mt-3 text-xs font-bold text-medBlue-600 hover:text-medBlue-700 flex items-center gap-1.5 hover:underline transition-colors">
+                                    <i class="fa-solid fa-plus"></i> Add Another Dependent
+                                </button>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-4">
+                                <a href="search-policy.html" class="w-full sm:w-auto border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-800 font-semibold px-6 py-3 rounded-lg transition-all text-sm flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-arrow-left"></i> Cancel
+                                </a>
+                                <button type="submit" id="submit-btn" class="w-full sm:w-auto bg-purple-600 hover:bg-purple-700 text-white font-bold px-8 py-3 rounded-lg transition-all shadow-lg shadow-purple-600/20 flex items-center justify-center gap-2 text-sm">
+                                    <i class="fa-solid fa-paper-plane"></i> Send Request to Admin
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Info Sidebar -->
+                <div class="space-y-6">
+
+                    <!-- Current Policy Status -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80">
+                        <h3 class="font-bold text-medBlue-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-id-card-clip text-medBlue-500"></i> Your Current Policy</h3>
+                        <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 mb-4">
+                            <p class="text-xs text-slate-400 font-bold uppercase">Active Policy</p>
+                            <p class="text-sm font-extrabold text-slate-800 mt-1">Senior Premium Medicare</p>
+                            <p class="text-xs text-slate-500 mt-1">UnitedHealth Inc. | Individual</p>
+                        </div>
+                        <div class="flex items-center justify-between text-xs border-t border-slate-100 pt-3">
+                            <span class="text-slate-500 font-semibold">Coverage</span>
+                            <span class="font-bold text-emerald-600">$50,000.00</span>
+                        </div>
+                        <div class="flex items-center justify-between text-xs mt-2">
+                            <span class="text-slate-500 font-semibold">Expiry</span>
+                            <span class="font-bold text-slate-700">Dec 31, 2025</span>
+                        </div>
+                    </div>
+
+                    <!-- How it Works -->
+                    <div class="bg-gradient-to-br from-purple-700 to-purple-900 rounded-2xl p-6 shadow-md text-white">
+                        <h3 class="font-bold text-lg mb-4 flex items-center gap-2"><i class="fa-solid fa-route"></i> How It Works</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div class="w-7 h-7 bg-white/10 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0 border border-white/20">1</div>
+                                <div>
+                                    <p class="text-sm font-bold">Submit Request</p>
+                                    <p class="text-[11px] text-purple-200 leading-relaxed">Fill the form and select your desired policy plan.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-7 h-7 bg-white/10 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0 border border-white/20">2</div>
+                                <div>
+                                    <p class="text-sm font-bold">Admin Review</p>
+                                    <p class="text-[11px] text-purple-200 leading-relaxed">Your request goes to the HR/Admin for verification and approval.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-7 h-7 bg-white/10 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0 border border-white/20">3</div>
+                                <div>
+                                    <p class="text-sm font-bold">Policy Assignment</p>
+                                    <p class="text-[11px] text-purple-200 leading-relaxed">Once approved, Admin assigns the policy to your Employee ID.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="w-7 h-7 bg-emerald-400/30 rounded-lg flex items-center justify-center text-xs font-extrabold flex-shrink-0 border border-emerald-400/30 text-emerald-300">4</div>
+                                <div>
+                                    <p class="text-sm font-bold text-emerald-300">Active Coverage</p>
+                                    <p class="text-[11px] text-purple-200 leading-relaxed">Your new policy is active and you can start filing claims.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Need Help -->
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4">
+                        <div class="w-10 h-10 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-amber-900 mb-1">Not sure which policy?</h4>
+                            <p class="text-xs text-amber-800 leading-relaxed mb-3">Use our Search Policy feature to compare plans, or contact HR for guidance on the best coverage for your needs.</p>
+                            <a href="search-policy.html" class="text-xs font-bold text-amber-700 hover:text-amber-900 flex items-center gap-1 hover:underline"><i class="fa-solid fa-arrow-right"></i> Search Policies</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Help Center</a>
+                <a href="feedback.html" class="hover:text-medBlue-600 transition-colors">Feedback</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <script>
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        // ==================== AUTO-FILL COMPANY ====================
+        function autoFillCompany() {
+            const policySelect = document.getElementById('req-policy');
+            const companyInput = document.getElementById('req-company');
+            const selectedOption = policySelect.options[policySelect.selectedIndex];
+            
+            if (selectedOption.value) {
+                const companyName = selectedOption.getAttribute('data-company');
+                companyInput.value = companyName;
+            } else {
+                companyInput.value = '';
+            }
+        }
+
+        // ==================== ADD / REMOVE DEPENDENTS ====================
+        let dependentCount = 1;
+        function addDependent() {
+            dependentCount++;
+            const container = document.getElementById('dependents-container');
+            const newRow = document.createElement('div');
+            newRow.className = 'grid grid-cols-5 gap-3 items-end bg-slate-50 border border-slate-200 rounded-xl p-4 dependent-row';
+            newRow.innerHTML = `
+                <div class="col-span-2">
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Full Name</label>
+                    <input type="text" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-medBlue-500" placeholder="Dependent Name">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Age</label>
+                    <input type="number" class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-medBlue-500" placeholder="Age">
+                </div>
+                <div>
+                    <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Relationship</label>
+                    <select class="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm focus:ring-2 focus:ring-medBlue-500 appearance-none">
+                        <option>Spouse</option>
+                        <option>Child</option>
+                        <option>Parent</option>
+                    </select>
+                </div>
+                <div class="flex items-center justify-center">
+                    <button type="button" onclick="removeDependent(this)" class="text-slate-400 hover:text-rose-500 transition-colors mt-4"><i class="fa-solid fa-trash-can"></i></button>
+                </div>
+            `;
+            container.appendChild(newRow);
+        }
+
+        function removeDependent(btn) {
+            const row = btn.closest('.dependent-row');
+            row.remove();
+        }
+
+        // ==================== FORM SUBMISSION ====================
+        function handleOrderSubmit(e) {
+            e.preventDefault();
+            const policy = document.getElementById('req-policy').value;
+            const coverageType = document.getElementById('req-coverage-type').value;
+            const reason = document.getElementById('req-reason').value;
+            const errorBox = document.getElementById('error-box');
+            const btn = document.getElementById('submit-btn');
+
+            errorBox.classList.add('hidden');
+
+            if (!policy || !coverageType || !reason) {
+                document.getElementById('error-text').textContent = 'Please fill all the required fields (Policy, Coverage Type, Reason).';
+                errorBox.classList.remove('hidden');
+                return;
+            }
+
+            // Simulate Server Request
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Send Request to Admin';
+                showToast(`Request for "${policy}" has been successfully sent to the Admin!`, 'success');
+                document.getElementById('orderForm').reset();
+                document.getElementById('req-company').value = '';
+            }, 2000);
+        }
+
+        function handleLogout() {
+            showToast('You have been logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+    </script>
+</body>
+</html>

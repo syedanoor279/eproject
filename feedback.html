@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Submit Feedback</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc',
+                            100: '#e0eff9',
+                            500: '#0073b6',
+                            600: '#005b94',
+                            700: '#0b3a5c',
+                            800: '#0f2c42',
+                            900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .expert-img-clip { border-radius: 120px 120px 20px 120px; }
+        .star-rating input { display: none; }
+        .star-rating label { cursor: pointer; transition: all 0.15s; }
+        .star-rating label:hover,
+        .star-rating label:hover ~ label,
+        .star-rating input:checked ~ label {
+            color: #f59e0b;
+        }
+        .star-rating { direction: rtl; display: inline-flex; gap: 4px; }
+        .star-rating label { color: #cbd5e1; font-size: 1.75rem; }
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(24px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-up { animation: fadeUp 0.5s ease-out both; }
+        .fade-up-d1 { animation-delay: 0.1s; }
+        .fade-up-d2 { animation-delay: 0.2s; }
+        .fade-up-d3 { animation-delay: 0.3s; }
+        .fade-up-d4 { animation-delay: 0.4s; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Corporate Health Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-8 font-medium text-slate-600">
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">About Us</a>
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">Services</a>
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">Portal Modules</a>
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">FAQs</a>
+                    <a href="index.html" class="hover:text-medBlue-600 transition-colors">Contact</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="hidden lg:flex flex-col text-right mr-2">
+                        <span class="text-xs text-slate-400 font-medium">Talk to an expert</span>
+                        <a href="tel:18006500922" class="text-sm font-bold text-medBlue-900 hover:text-medBlue-600 transition-colors flex items-center gap-1.5">
+                            <i class="fa-solid fa-phone text-medBlue-500 text-xs"></i> 1 (800) 650-0922
+                        </a>
+                    </div>
+                    <button onclick="openLoginModal()" class="bg-medBlue-600 hover:bg-medBlue-700 text-white px-5 py-2.5 rounded-lg font-semibold text-sm transition-all shadow-md shadow-medBlue-600/10 hover:shadow-lg hover:shadow-medBlue-600/20 flex items-center gap-2">
+                        <i class="fa-solid fa-user-shield"></i> Portal Login
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+
+        <!-- FEEDBACK HERO BANNER -->
+        <div class="relative bg-medBlue-900 text-white overflow-hidden py-16 lg:py-20">
+            <div class="absolute inset-0 z-0 opacity-30">
+                <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=2070" class="w-full h-full object-cover mix-blend-multiply filter blur-[2px]" alt="Healthcare">
+            </div>
+            <div class="absolute inset-0 bg-gradient-to-r from-medBlue-900 via-medBlue-900/95 to-transparent z-10"></div>
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
+                <div class="lg:w-2/3">
+                    <div class="inline-flex items-center gap-2 bg-medBlue-500/20 border border-medBlue-400/30 text-emerald-300 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-wider mb-6">
+                        <i class="fa-solid fa-comment-dots text-[10px] animate-pulse"></i> Your Voice Matters
+                    </div>
+                    <h1 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4 leading-tight">
+                        Share Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-medBlue-100 via-medBlue-400 to-emerald-300">Feedback</span>
+                    </h1>
+                    <p class="text-lg text-slate-300 max-w-xl leading-relaxed">
+                        Help us improve the Medicare Plus experience. Whether it's a suggestion, compliment, or concern — we take every submission seriously and route it directly to our quality team.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- CURVED TOP TRANSITION -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-30">
+
+            <!-- BREADCRUMB -->
+            <nav class="mb-6 fade-up">
+                <ol class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <li><a href="index.html" class="hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-house mr-1"></i>Home</a></li>
+                    <li><i class="fa-solid fa-chevron-right text-[8px]"></i></li>
+                    <li class="text-medBlue-600 font-bold">Submit Feedback</li>
+                </ol>
+            </nav>
+
+            <div class="grid lg:grid-cols-3 gap-8 pb-20">
+
+                <!-- ==================== LEFT: FEEDBACK FORM ==================== -->
+                <div class="lg:col-span-2 space-y-8">
+
+                    <!-- Feedback Form Card -->
+                    <div class="bg-white rounded-2xl p-8 shadow-md border border-slate-200/80 fade-up fade-up-d1">
+                        <div class="flex items-center gap-3 mb-8">
+                            <div class="w-12 h-12 bg-medBlue-50 text-medBlue-600 rounded-xl flex items-center justify-center text-xl">
+                                <i class="fa-solid fa-message-pen"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl font-extrabold text-medBlue-900">Feedback Form</h2>
+                                <p class="text-xs text-slate-400">All fields marked with <span class="text-rose-500">*</span> are required</p>
+                            </div>
+                        </div>
+
+                        <form id="feedbackForm" onsubmit="handleFeedbackSubmit(event)" class="space-y-6">
+
+                            <!-- Row 1: Name & Email -->
+                            <div class="grid sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-user absolute left-3 top-3.5 text-slate-300 text-sm"></i>
+                                        <input type="text" id="fb-name" class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-3 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 focus:border-medBlue-500 transition-all" placeholder="Your full name" required>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Email Address <span class="text-rose-500">*</span></label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-envelope absolute left-3 top-3.5 text-slate-300 text-sm"></i>
+                                        <input type="email" id="fb-email" class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-3 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 focus:border-medBlue-500 transition-all" placeholder="you@company.com" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row 2: Employee ID & Department -->
+                            <div class="grid sm:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Employee ID</label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-id-badge absolute left-3 top-3.5 text-slate-300 text-sm"></i>
+                                        <input type="text" id="fb-empid" class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-3 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 focus:border-medBlue-500 transition-all" placeholder="e.g. EMP-1049">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Department <span class="text-rose-500">*</span></label>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-building absolute left-3 top-3.5 text-slate-300 text-sm"></i>
+                                        <select id="fb-dept" class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-3 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 focus:border-medBlue-500 transition-all appearance-none" required>
+                                            <option value="">Select your department</option>
+                                            <option>IT Department</option>
+                                            <option>Human Resources</option>
+                                            <option>Finance & Accounting</option>
+                                            <option>Operations</option>
+                                            <option>Marketing</option>
+                                            <option>Sales</option>
+                                            <option>Legal & Compliance</option>
+                                            <option>Executive Management</option>
+                                            <option>Other</option>
+                                        </select>
+                                        <i class="fa-solid fa-chevron-down absolute right-3 top-3.5 text-slate-400 text-xs pointer-events-none"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Row 3: Feedback Category -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Feedback Category <span class="text-rose-500">*</span></label>
+                                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="category-options">
+                                    <label class="category-chip flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer hover:border-medBlue-400 hover:bg-medBlue-50 transition-all text-sm font-medium text-slate-600">
+                                        <input type="radio" name="fb-category" value="Policy & Coverage" class="hidden" required>
+                                        <i class="fa-solid fa-shield-heart text-medBlue-500"></i> Policy & Coverage
+                                    </label>
+                                    <label class="category-chip flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer hover:border-medBlue-400 hover:bg-medBlue-50 transition-all text-sm font-medium text-slate-600">
+                                        <input type="radio" name="fb-category" value="Claims Process" class="hidden">
+                                        <i class="fa-solid fa-receipt text-medBlue-500"></i> Claims Process
+                                    </label>
+                                    <label class="category-chip flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer hover:border-medBlue-400 hover:bg-medBlue-50 transition-all text-sm font-medium text-slate-600">
+                                        <input type="radio" name="fb-category" value="Portal Experience" class="hidden">
+                                        <i class="fa-solid fa-laptop-medical text-medBlue-500"></i> Portal Experience
+                                    </label>
+                                    <label class="category-chip flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer hover:border-medBlue-400 hover:bg-medBlue-50 transition-all text-sm font-medium text-slate-600">
+                                        <input type="radio" name="fb-category" value="Customer Service" class="hidden">
+                                        <i class="fa-solid fa-headset text-medBlue-500"></i> Customer Service
+                                    </label>
+                                    <label class="category-chip flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer hover:border-medBlue-400 hover:bg-medBlue-50 transition-all text-sm font-medium text-slate-600">
+                                        <input type="radio" name="fb-category" value="Billing & Payments" class="hidden">
+                                        <i class="fa-solid fa-file-invoice-dollar text-medBlue-500"></i> Billing & Payments
+                                    </label>
+                                    <label class="category-chip flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 cursor-pointer hover:border-medBlue-400 hover:bg-medBlue-50 transition-all text-sm font-medium text-slate-600">
+                                        <input type="radio" name="fb-category" value="Other" class="hidden">
+                                        <i class="fa-solid fa-ellipsis text-medBlue-500"></i> Other
+                                    </label>
+                                </div>
+                                <p id="category-error" class="text-rose-500 text-xs font-semibold mt-1.5 hidden"><i class="fa-solid fa-circle-exclamation"></i> Please select a category</p>
+                            </div>
+
+                            <!-- Row 4: Star Rating -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Overall Satisfaction <span class="text-rose-500">*</span></label>
+                                <div class="flex items-center gap-4">
+                                    <div class="star-rating">
+                                        <input type="radio" id="star5" name="rating" value="5"><label for="star5"><i class="fa-solid fa-star"></i></label>
+                                        <input type="radio" id="star4" name="rating" value="4"><label for="star4"><i class="fa-solid fa-star"></i></label>
+                                        <input type="radio" id="star3" name="rating" value="3"><label for="star3"><i class="fa-solid fa-star"></i></label>
+                                        <input type="radio" id="star2" name="rating" value="2"><label for="star2"><i class="fa-solid fa-star"></i></label>
+                                        <input type="radio" id="star1" name="rating" value="1"><label for="star1"><i class="fa-solid fa-star"></i></label>
+                                    </div>
+                                    <span id="rating-text" class="text-sm font-semibold text-slate-400">Click to rate</span>
+                                </div>
+                                <p id="rating-error" class="text-rose-500 text-xs font-semibold mt-1.5 hidden"><i class="fa-solid fa-circle-exclamation"></i> Please select a rating</p>
+                            </div>
+
+                            <!-- Row 5: Subject -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Subject <span class="text-rose-500">*</span></label>
+                                <input type="text" id="fb-subject" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 focus:border-medBlue-500 transition-all" placeholder="Brief summary of your feedback" required>
+                            </div>
+
+                            <!-- Row 6: Detailed Message -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Detailed Feedback <span class="text-rose-500">*</span></label>
+                                <textarea id="fb-message" rows="5" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-4 py-3 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 focus:border-medBlue-500 transition-all resize-none" placeholder="Please describe your experience, suggestion, or concern in detail..." required></textarea>
+                                <div class="flex justify-between mt-1">
+                                    <p class="text-xs text-slate-400">Be as specific as possible</p>
+                                    <p class="text-xs text-slate-400"><span id="char-count">0</span>/1000</p>
+                                </div>
+                            </div>
+
+                            <!-- Row 7: File Attachment -->
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Attach Supporting Documents</label>
+                                <div id="drop-zone" class="border-2 border-dashed border-slate-200 rounded-xl p-8 text-center hover:border-medBlue-400 hover:bg-medBlue-50/30 transition-all cursor-pointer" onclick="document.getElementById('fb-file').click()">
+                                    <i class="fa-solid fa-cloud-arrow-up text-3xl text-slate-300 mb-3 block"></i>
+                                    <p class="text-sm font-semibold text-slate-500 mb-1">Drag & drop files here or <span class="text-medBlue-600 underline">browse</span></p>
+                                    <p class="text-xs text-slate-400">PNG, JPG, PDF up to 5MB each (max 3 files)</p>
+                                    <input type="file" id="fb-file" class="hidden" accept=".png,.jpg,.jpeg,.pdf" multiple>
+                                </div>
+                                <div id="file-list" class="mt-3 space-y-2"></div>
+                            </div>
+
+                            <!-- Row 8: Anonymous Toggle -->
+                            <div class="flex items-start gap-3 bg-slate-50 rounded-xl px-5 py-4 border border-slate-200">
+                                <input type="checkbox" id="fb-anonymous" class="mt-1 w-4 h-4 text-medBlue-600 border-slate-300 rounded focus:ring-medBlue-500">
+                                <label for="fb-anonymous" class="text-sm text-slate-600 leading-relaxed cursor-pointer">
+                                    <span class="font-bold text-slate-700">Submit anonymously</span> — Your name and employee ID will be hidden from the review team. Only your department and feedback content will be visible.
+                                </label>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="flex flex-col sm:flex-row items-center gap-4 pt-2">
+                                <button type="submit" id="submit-btn" class="w-full sm:w-auto bg-medBlue-600 hover:bg-medBlue-700 text-white font-bold px-8 py-3.5 rounded-lg transition-all shadow-md shadow-medBlue-600/10 hover:shadow-lg hover:shadow-medBlue-600/20 flex items-center justify-center gap-2 text-sm">
+                                    <i class="fa-solid fa-paper-plane"></i> Submit Feedback
+                                </button>
+                                <button type="button" onclick="resetForm()" class="w-full sm:w-auto border border-slate-200 hover:border-slate-300 text-slate-500 hover:text-slate-700 font-semibold px-6 py-3.5 rounded-lg transition-all text-sm flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-rotate-left"></i> Reset Form
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- ==================== RIGHT SIDEBAR ==================== -->
+                <div class="space-y-8">
+
+                    <!-- Quick Stats -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 fade-up fade-up-d1">
+                        <h3 class="font-bold text-medBlue-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-simple text-medBlue-500"></i> Feedback Impact
+                        </h3>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm text-slate-500">Total Submissions</span>
+                                <span class="text-lg font-black text-medBlue-900" id="stat-total">0</span>
+                            </div>
+                            <div class="w-full bg-slate-100 rounded-full h-2">
+                                <div class="bg-medBlue-500 h-2 rounded-full transition-all duration-700" id="stat-bar" style="width: 0%"></div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3 pt-2">
+                                <div class="bg-emerald-50 rounded-xl p-3 text-center">
+                                    <p class="text-xl font-black text-emerald-600" id="stat-resolved">0</p>
+                                    <p class="text-[10px] font-bold text-emerald-500 uppercase tracking-wider">Resolved</p>
+                                </div>
+                                <div class="bg-amber-50 rounded-xl p-3 text-center">
+                                    <p class="text-xl font-black text-amber-600" id="stat-pending">0</p>
+                                    <p class="text-[10px] font-bold text-amber-500 uppercase tracking-wider">In Review</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-1">
+                                <span class="text-sm text-slate-500">Avg. Resolution Time</span>
+                                <span class="text-sm font-bold text-medBlue-600">2-3 business days</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- FAQ / Help Card -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 fade-up fade-up-d2">
+                        <h3 class="font-bold text-medBlue-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-question text-medBlue-500"></i> Common Questions
+                        </h3>
+                        <div class="space-y-3">
+                            <details class="group border border-slate-100 rounded-xl">
+                                <summary class="flex items-center justify-between cursor-pointer px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 rounded-xl transition-all">
+                                    Is my feedback confidential?
+                                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <p class="px-4 pb-3 text-xs text-slate-500 leading-relaxed">Yes, if you check the anonymous option, your identity is completely hidden from the review team. Even otherwise, only authorized personnel see your details.</p>
+                            </details>
+                            <details class="group border border-slate-100 rounded-xl">
+                                <summary class="flex items-center justify-between cursor-pointer px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 rounded-xl transition-all">
+                                    How long until I get a response?
+                                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <p class="px-4 pb-3 text-xs text-slate-500 leading-relaxed">Our quality team reviews every submission within 2-3 business days. Urgent issues related to claims are escalated immediately.</p>
+                            </details>
+                            <details class="group border border-slate-100 rounded-xl">
+                                <summary class="flex items-center justify-between cursor-pointer px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 rounded-xl transition-all">
+                                    Can I track my feedback status?
+                                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <p class="px-4 pb-3 text-xs text-slate-500 leading-relaxed">Yes! All your submissions appear in the "Recent Submissions" section below the form, with real-time status updates.</p>
+                            </details>
+                            <details class="group border border-slate-100 rounded-xl">
+                                <summary class="flex items-center justify-between cursor-pointer px-4 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 rounded-xl transition-all">
+                                    What file types can I attach?
+                                    <i class="fa-solid fa-chevron-down text-xs text-slate-400 group-open:rotate-180 transition-transform"></i>
+                                </summary>
+                                <p class="px-4 pb-3 text-xs text-slate-500 leading-relaxed">We accept PNG, JPG, and PDF files, up to 5MB each with a maximum of 3 files per submission.</p>
+                            </details>
+                        </div>
+                    </div>
+
+                    <!-- Contact Direct Card -->
+                    <div class="bg-gradient-to-br from-medBlue-700 to-medBlue-900 rounded-2xl p-6 shadow-md text-white fade-up fade-up-d3">
+                        <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-lg mb-4">
+                            <i class="fa-solid fa-phone-volume"></i>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2">Need Immediate Help?</h3>
+                        <p class="text-sm text-medBlue-200 mb-5 leading-relaxed">For urgent claim issues or medical emergencies, don't wait — call us directly.</p>
+                        <a href="tel:18006500922" class="inline-flex items-center gap-2 bg-white text-medBlue-700 font-bold px-5 py-2.5 rounded-lg text-sm hover:bg-medBlue-50 transition-all">
+                            <i class="fa-solid fa-phone"></i> 1 (800) 650-0922
+                        </a>
+                        <div class="mt-4 pt-4 border-t border-white/10 text-xs text-medBlue-300">
+                            <p class="flex items-center gap-2 mb-1"><i class="fa-solid fa-clock"></i> Mon–Fri: 8:00 AM – 8:00 PM EST</p>
+                            <p class="flex items-center gap-2"><i class="fa-solid fa-envelope"></i> support@medicareplus.com</p>
+                        </div>
+                    </div>
+
+                    <!-- Satisfaction Snapshot -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 fade-up fade-up-d4">
+                        <h3 class="font-bold text-medBlue-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-face-smile text-amber-400"></i> Company-Wide Rating
+                        </h3>
+                        <div class="text-center py-4">
+                            <div class="inline-flex items-center gap-1 text-amber-400 text-2xl mb-2">
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star"></i>
+                                <i class="fa-solid fa-star-half-stroke"></i>
+                            </div>
+                            <p class="text-3xl font-black text-medBlue-900">4.6<span class="text-base font-medium text-slate-400">/5.0</span></p>
+                            <p class="text-xs text-slate-400 mt-1">Based on 2,847 employee reviews</p>
+                        </div>
+                        <div class="space-y-2 mt-2">
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-slate-500 w-12">5 ★</span>
+                                <div class="flex-1 bg-slate-100 rounded-full h-2"><div class="bg-emerald-500 h-2 rounded-full" style="width:72%"></div></div>
+                                <span class="text-xs font-bold text-slate-500 w-8 text-right">72%</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-slate-500 w-12">4 ★</span>
+                                <div class="flex-1 bg-slate-100 rounded-full h-2"><div class="bg-medBlue-500 h-2 rounded-full" style="width:18%"></div></div>
+                                <span class="text-xs font-bold text-slate-500 w-8 text-right">18%</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-slate-500 w-12">3 ★</span>
+                                <div class="flex-1 bg-slate-100 rounded-full h-2"><div class="bg-amber-400 h-2 rounded-full" style="width:6%"></div></div>
+                                <span class="text-xs font-bold text-slate-500 w-8 text-right">6%</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-slate-500 w-12">2 ★</span>
+                                <div class="flex-1 bg-slate-100 rounded-full h-2"><div class="bg-orange-400 h-2 rounded-full" style="width:3%"></div></div>
+                                <span class="text-xs font-bold text-slate-500 w-8 text-right">3%</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <span class="text-xs text-slate-500 w-12">1 ★</span>
+                                <div class="flex-1 bg-slate-100 rounded-full h-2"><div class="bg-rose-400 h-2 rounded-full" style="width:1%"></div></div>
+                                <span class="text-xs font-bold text-slate-500 w-8 text-right">1%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-medBlue-900 text-white mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <div class="w-8 h-8 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white text-sm">
+                            <i class="fa-solid fa-heart-pulse"></i>
+                        </div>
+                        <span class="text-lg font-extrabold tracking-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">A fully integrated Health Insurance Management system built for Organizations, Employees, Managers, and Financial Officers.</p>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm uppercase tracking-wider mb-4 text-medBlue-400">Quick Links</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="index.html" class="hover:text-white transition-colors">Home</a></li>
+                        <li><a href="index.html#services" class="hover:text-white transition-colors">Services</a></li>
+                        <li><a href="index.html#faqs" class="hover:text-white transition-colors">FAQs</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors text-medBlue-300">Feedback</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm uppercase tracking-wider mb-4 text-medBlue-400">Portal Access</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li><a href="#" class="hover:text-white transition-colors">Employee Portal</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Admin Portal</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Manager Portal</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">Finance Portal</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold text-sm uppercase tracking-wider mb-4 text-medBlue-400">Contact Us</h4>
+                    <ul class="space-y-2 text-sm text-slate-400">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-phone text-xs text-medBlue-500"></i> 1 (800) 650-0922</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-envelope text-xs text-medBlue-500"></i> support@medicareplus.com</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-location-dot text-xs text-medBlue-500"></i> 200 Corporate Plaza, NY</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-white/10 mt-10 pt-6 text-center text-xs text-slate-500">
+                &copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-50 space-y-3"></div>
+
+    <!-- LOGIN MODAL (Same as main page) -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+            <div class="bg-medBlue-900 p-6 text-white text-center relative">
+                <button onclick="closeLoginModal()" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center text-2xl mx-auto mb-3"><i class="fa-solid fa-user-shield"></i></div>
+                <h3 class="text-lg font-bold">System Portal Access</h3>
+                <p class="text-xs text-medBlue-300 mt-1">Select a role to launch the demo workspace</p>
+            </div>
+            <div class="p-6 grid grid-cols-2 gap-3">
+                <button onclick="launchPortal('employee')" class="flex flex-col items-center gap-2 border border-slate-200 rounded-xl p-4 hover:border-medBlue-500 hover:bg-medBlue-50 transition-all group">
+                    <i class="fa-solid fa-user-tie text-xl text-slate-400 group-hover:text-medBlue-600 transition-colors"></i>
+                    <span class="text-xs font-bold text-slate-600">Employee</span>
+                </button>
+                <button onclick="launchPortal('admin')" class="flex flex-col items-center gap-2 border border-slate-200 rounded-xl p-4 hover:border-medBlue-500 hover:bg-medBlue-50 transition-all group">
+                    <i class="fa-solid fa-users-gear text-xl text-slate-400 group-hover:text-medBlue-600 transition-colors"></i>
+                    <span class="text-xs font-bold text-slate-600">Admin</span>
+                </button>
+                <button onclick="launchPortal('manager')" class="flex flex-col items-center gap-2 border border-slate-200 rounded-xl p-4 hover:border-medBlue-500 hover:bg-medBlue-50 transition-all group">
+                    <i class="fa-solid fa-stamp text-xl text-slate-400 group-hover:text-medBlue-600 transition-colors"></i>
+                    <span class="text-xs font-bold text-slate-600">Manager</span>
+                </button>
+                <button onclick="launchPortal('finance')" class="flex flex-col items-center gap-2 border border-slate-200 rounded-xl p-4 hover:border-medBlue-500 hover:bg-medBlue-50 transition-all group">
+                    <i class="fa-solid fa-wallet text-xl text-slate-400 group-hover:text-medBlue-600 transition-colors"></i>
+                    <span class="text-xs font-bold text-slate-600">Finance Mgr</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STATE ====================
+        let feedbackSubmissions = [];
+        let uploadedFiles = [];
+
+        // ==================== CATEGORY CHIP SELECTION ====================
+        document.querySelectorAll('.category-chip').forEach(chip => {
+            chip.addEventListener('click', function() {
+                document.querySelectorAll('.category-chip').forEach(c => {
+                    c.classList.remove('border-medBlue-500', 'bg-medBlue-50', 'text-medBlue-700');
+                    c.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-600');
+                });
+                this.classList.remove('border-slate-200', 'bg-slate-50', 'text-slate-600');
+                this.classList.add('border-medBlue-500', 'bg-medBlue-50', 'text-medBlue-700');
+                document.getElementById('category-error').classList.add('hidden');
+            });
+        });
+
+        // ==================== STAR RATING ====================
+        const ratingLabels = ['', 'Very Dissatisfied', 'Dissatisfied', 'Neutral', 'Satisfied', 'Very Satisfied'];
+        document.querySelectorAll('.star-rating input').forEach(input => {
+            input.addEventListener('change', function() {
+                document.getElementById('rating-text').textContent = ratingLabels[this.value];
+                document.getElementById('rating-text').classList.remove('text-slate-400');
+                document.getElementById('rating-text').classList.add('text-amber-600');
+                document.getElementById('rating-error').classList.add('hidden');
+            });
+        });
+
+        // ==================== CHARACTER COUNT ====================
+        document.getElementById('fb-message').addEventListener('input', function() {
+            const count = this.value.length;
+            document.getElementById('char-count').textContent = count;
+            if (count > 1000) {
+                this.value = this.value.substring(0, 1000);
+                document.getElementById('char-count').textContent = 1000;
+            }
+        });
+
+        // ==================== FILE UPLOAD ====================
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('fb-file');
+
+        ['dragenter', 'dragover'].forEach(event => {
+            dropZone.addEventListener(event, (e) => {
+                e.preventDefault();
+                dropZone.classList.add('border-medBlue-500', 'bg-medBlue-50/50');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(event => {
+            dropZone.addEventListener(event, (e) => {
+                e.preventDefault();
+                dropZone.classList.remove('border-medBlue-500', 'bg-medBlue-50/50');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = Array.from(e.dataTransfer.files);
+            handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', function() {
+            handleFiles(Array.from(this.files));
+        });
+
+        function handleFiles(files) {
+            const validTypes = ['image/png', 'image/jpeg', 'image/jpg', 'application/pdf'];
+            const maxSize = 5 * 1024 * 1024; // 5MB
+
+            files.forEach(file => {
+                if (uploadedFiles.length >= 3) {
+                    showToast('Maximum 3 files allowed', 'error');
+                    return;
+                }
+                if (!validTypes.includes(file.type)) {
+                    showToast(`"${file.name}" — Invalid file type`, 'error');
+                    return;
+                }
+                if (file.size > maxSize) {
+                    showToast(`"${file.name}" — Exceeds 5MB limit`, 'error');
+                    return;
+                }
+                uploadedFiles.push(file);
+            });
+
+            renderFileList();
+        }
+
+        function renderFileList() {
+            const fileList = document.getElementById('file-list');
+            fileList.innerHTML = '';
+            uploadedFiles.forEach((file, index) => {
+                const icon = file.type === 'application/pdf' ? 'fa-file-pdf text-rose-500' : 'fa-file-image text-medBlue-500';
+                fileList.innerHTML += `
+                    <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5">
+                        <div class="flex items-center gap-3">
+                            <i class="fa-solid ${icon} text-lg"></i>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-700">${file.name}</p>
+                                <p class="text-[10px] text-slate-400">${(file.size / 1024).toFixed(1)} KB</p>
+                            </div>
+                        </div>
+                        <button type="button" onclick="removeFile(${index})" class="text-slate-400 hover:text-rose-500 transition-colors">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                `;
+            });
+        }
+
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            renderFileList();
+        }
+
+        // ==================== FORM SUBMISSION ====================
+        function handleFeedbackSubmit(e) {
+            e.preventDefault();
+
+            // Validate category
+            const categorySelected = document.querySelector('input[name="fb-category"]:checked');
+            if (!categorySelected) {
+                document.getElementById('category-error').classList.remove('hidden');
+                document.getElementById('category-options').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return;
+            }
+
+            // Validate rating
+            const ratingSelected = document.querySelector('input[name="rating"]:checked');
+            if (!ratingSelected) {
+                document.getElementById('rating-error').classList.remove('hidden');
+                return;
+            }
+
+            // Collect data
+            const submission = {
+                id: 'FB-' + String(Date.now()).slice(-6),
+                name: document.getElementById('fb-name').value,
+                email: document.getElementById('fb-email').value,
+                empId: document.getElementById('fb-empid').value || 'N/A',
+                department: document.getElementById('fb-dept').value,
+                category: categorySelected.value,
+                rating: parseInt(ratingSelected.value),
+                subject: document.getElementById('fb-subject').value,
+                message: document.getElementById('fb-message').value,
+                anonymous: document.getElementById('fb-anonymous').checked,
+                files: uploadedFiles.map(f => f.name),
+                date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+                status: 'In Review'
+            };
+
+            feedbackSubmissions.unshift(submission);
+
+            // Show loading state
+            const btn = document.getElementById('submit-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Submitting...';
+
+            setTimeout(() => {
+                btn.disabled = false;
+                btn.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Submit Feedback';
+                showToast('Feedback submitted successfully! Your tracking ID: ' + submission.id, 'success');
+                renderSubmissions();
+                updateStats();
+                resetForm();
+            }, 1500);
+        }
+
+        // ==================== RENDER SUBMISSIONS ====================
+        function renderSubmissions() {
+            const list = document.getElementById('submissions-list');
+            const noSub = document.getElementById('no-submissions');
+
+            if (feedbackSubmissions.length === 0) {
+                list.innerHTML = '';
+                noSub.classList.remove('hidden');
+                return;
+            }
+
+            noSub.classList.add('hidden');
+            list.innerHTML = feedbackSubmissions.map(sub => {
+                const stars = Array.from({length: 5}, (_, i) => 
+                    `<i class="fa-solid fa-star text-xs ${i < sub.rating ? 'text-amber-400' : 'text-slate-200'}"></i>`
+                ).join('');
+
+                const statusColor = sub.status === 'Resolved' 
+                    ? 'bg-emerald-100 text-emerald-700' 
+                    : sub.status === 'In Review' 
+                        ? 'bg-amber-100 text-amber-700' 
+                        : 'bg-slate-100 text-slate-600';
+
+                return `
+                    <div class="border border-slate-200/80 rounded-xl p-5 hover:border-medBlue-300 transition-all">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-bold text-medBlue-600 bg-medBlue-50 px-2.5 py-1 rounded-lg">${sub.id}</span>
+                                <span class="text-xs font-bold ${statusColor} px-2.5 py-1 rounded-lg">${sub.status}</span>
+                            </div>
+                            <span class="text-xs text-slate-400">${sub.date}</span>
+                        </div>
+                        <h4 class="text-sm font-bold text-slate-800 mb-1">${sub.subject}</h4>
+                        <p class="text-xs text-slate-500 mb-3 line-clamp-2">${sub.message}</p>
+                        <div class="flex flex-wrap items-center gap-4">
+                            <div class="flex items-center gap-0.5">${stars}</div>
+                            <span class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-solid fa-tag"></i> ${sub.category}</span>
+                            ${sub.files.length ? `<span class="text-xs text-slate-400 flex items-center gap-1"><i class="fa-solid fa-paperclip"></i> ${sub.files.length} file(s)</span>` : ''}
+                            ${sub.anonymous ? `<span class="text-xs text-medBlue-400 flex items-center gap-1"><i class="fa-solid fa-user-secret"></i> Anonymous</span>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== UPDATE STATS ====================
+        function updateStats() {
+            const total = feedbackSubmissions.length;
+            const resolved = feedbackSubmissions.filter(s => s.status === 'Resolved').length;
+            const pending = feedbackSubmissions.filter(s => s.status === 'In Review').length;
+
+            document.getElementById('stat-total').textContent = total;
+            document.getElementById('stat-resolved').textContent = resolved;
+            document.getElementById('stat-pending').textContent = pending;
+            document.getElementById('stat-bar').style.width = total > 0 ? `${(resolved / total) * 100}%` : '0%';
+        }
+
+        // ==================== RESET FORM ====================
+        function resetForm() {
+            document.getElementById('feedbackForm').reset();
+            document.querySelectorAll('.category-chip').forEach(c => {
+                c.classList.remove('border-medBlue-500', 'bg-medBlue-50', 'text-medBlue-700');
+                c.classList.add('border-slate-200', 'bg-slate-50', 'text-slate-600');
+            });
+            document.getElementById('rating-text').textContent = 'Click to rate';
+            document.getElementById('rating-text').classList.remove('text-amber-600');
+            document.getElementById('rating-text').classList.add('text-slate-400');
+            document.getElementById('char-count').textContent = '0';
+            document.getElementById('category-error').classList.add('hidden');
+            document.getElementById('rating-error').classList.add('hidden');
+            uploadedFiles = [];
+            renderFileList();
+        }
+
+        // ==================== TOAST ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' 
+                ? 'bg-emerald-600' 
+                : type === 'error' 
+                    ? 'bg-rose-600' 
+                    : 'bg-medBlue-600';
+            const icon = type === 'success' 
+                ? 'fa-circle-check' 
+                : type === 'error' 
+                    ? 'fa-circle-exclamation' 
+                    : 'fa-circle-info';
+
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon}"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.transition = 'all 0.3s ease';
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(100%)';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+
+        // ==================== LOGIN MODAL ====================
+        function openLoginModal() {
+            document.getElementById('login-modal').classList.remove('hidden');
+            document.getElementById('login-modal').classList.add('flex');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('login-modal').classList.remove('flex');
+            document.getElementById('login-modal').classList.add('hidden');
+        }
+
+        function launchPortal(role) {
+            closeLoginModal();
+            showToast('Portal demo launching for: ' + role.charAt(0).toUpperCase() + role.slice(1), 'info');
+        }
+
+        // Close modal on outside click
+        document.getElementById('login-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeLoginModal();
+        });
+
+        // ==================== INIT ====================
+        renderSubmissions();
+        updateStats();
+    </script>
+</body>
+</html>

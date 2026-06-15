@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Manager Approve Bills</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .modal-overlay { transition: opacity 0.3s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR (Manager State) -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Manager Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="#" class="text-medBlue-600 bg-medBlue-50 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5"><i class="fa-solid fa-stamp text-xs"></i> Approve Bills</a>
+                    <a href="profile.html" class="hover:text-medBlue-600 transition-colors">My Profile</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-indigo-600 rounded-full flex items-center justify-center text-white text-sm font-bold"><i class="fa-solid fa-stamp text-sm"></i></div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Rakesh Verma</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">MGR-101 (IT Dept)</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight flex items-center gap-3">
+                    <div class="w-10 h-10 bg-indigo-50 text-indigo-600 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-stamp"></i></div>
+                    Bill Approval Queue
+                </h1>
+                <p class="text-slate-500 mt-2 text-sm">Review employee medical bills. Approve to forward to Finance Manager or reject with a valid reason.</p>
+            </div>
+
+            <!-- Metrics Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Pending Review</p>
+                    <p class="text-2xl font-extrabold text-amber-600" id="stat-pending">3</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Approved Today</p>
+                    <p class="text-2xl font-extrabold text-emerald-600" id="stat-approved">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Rejected Today</p>
+                    <p class="text-2xl font-extrabold text-rose-600" id="stat-rejected">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Total Amount Pending</p>
+                    <p class="text-2xl font-extrabold text-medBlue-900" id="stat-amount">$1,700</p>
+                </div>
+            </div>
+
+            <!-- Bills Queue List -->
+            <div id="bills-container" class="space-y-6">
+                <!-- Dynamically populated -->
+            </div>
+
+            <div id="no-bills" class="hidden text-center py-20 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+                <i class="fa-solid fa-clipboard-check text-5xl text-emerald-200 mb-4 block"></i>
+                <h3 class="text-xl font-bold text-slate-500 mb-1">All Caught Up!</h3>
+                <p class="text-sm text-slate-400">No pending bills to review. Check back later.</p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- REJECTION MODAL -->
+    <div id="reject-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm modal-overlay">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+            <div class="bg-gradient-to-r from-rose-600 to-rose-800 p-6 text-white relative">
+                <button onclick="closeRejectModal()" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-ban"></i></div>
+                    <div>
+                        <h3 class="text-lg font-bold">Confirm Rejection</h3>
+                        <p class="text-xs opacity-80">You are rejecting this medical bill</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 space-y-2 text-sm">
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Employee:</span><span class="font-bold text-slate-900" id="m-emp-name">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Claim ID:</span><span class="font-bold text-slate-900" id="m-claim-id">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Amount:</span><span class="font-bold text-rose-700" id="m-amount">-</span></div>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Reason for Rejection <span class="text-rose-500">*</span></label>
+                    <textarea id="reject-reason" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-rose-500 resize-none" placeholder="e.g. Missing discharge summary, Invalid bill amount..." required></textarea>
+                    <p id="reason-error" class="text-rose-500 text-xs font-semibold mt-1 hidden"><i class="fa-solid fa-circle-exclamation"></i> Reason is mandatory for rejection.</p>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="closeRejectModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-sm transition-all">Cancel</button>
+                    <button onclick="confirmReject()" class="flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl text-sm transition-all">Reject Bill</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPROVE MODAL -->
+    <div id="approve-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm modal-overlay">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+            <div class="bg-gradient-to-r from-emerald-600 to-emerald-800 p-6 text-white relative">
+                <button onclick="closeApproveModal()" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-check-double"></i></div>
+                    <div>
+                        <h3 class="text-lg font-bold">Confirm Approval</h3>
+                        <p class="text-xs opacity-80">Bill will be forwarded to Finance Manager</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 space-y-2 text-sm">
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Employee:</span><span class="font-bold text-slate-900" id="a-emp-name">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Claim ID:</span><span class="font-bold text-slate-900" id="a-claim-id">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Amount:</span><span class="font-bold text-emerald-700" id="a-amount">-</span></div>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Manager Remarks (Optional)</label>
+                    <textarea id="approve-remarks" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 resize-none" placeholder="Any note for Finance Manager..."></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="closeApproveModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-sm transition-all">Cancel</button>
+                    <button onclick="confirmApprove()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm transition-all">Approve & Forward</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="feedback.html" class="hover:text-medBlue-600 transition-colors">Feedback</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <script>
+        // ==================== DUMMY DATA ====================
+        let billsData = [
+            { id: 'CLM-20502', empName: 'Aarav Sharma', empId: 'EMP-1049', hospital: 'MedStar Health Clinic', amount: 780, date: 'Feb 02, 2025', reason: 'Outpatient diagnostic tests including MRI and blood work.', policy: 'Corporate Cover Premium' },
+            { id: 'CLM-20555', empName: 'Vivek Joshi', empId: 'EMP-1045', hospital: 'Apollo Pharmacy', amount: 320, date: 'Feb 18, 2025', reason: 'Prescribed medication for viral fever and general consultation.', policy: 'Critical Care Shield' },
+            { id: 'CLM-20642', empName: 'Sneha Patil', empId: 'EMP-1046', hospital: 'Max Hospital', amount: 600, date: 'Mar 01, 2025', reason: 'Routine dental surgery (wisdom tooth extraction) under local anesthesia.', policy: 'Accident Assist Pro' }
+        ];
+
+        let approvedCount = 0;
+        let rejectedCount = 0;
+        let currentActionId = null;
+
+        // ==================== RENDER BILLS ====================
+        function renderBills() {
+            const container = document.getElementById('bills-container');
+            const noBills = document.getElementById('no-bills');
+
+            const totalPending = billsData.reduce((sum, b) => sum + b.amount, 0);
+            document.getElementById('stat-pending').textContent = billsData.length;
+            document.getElementById('stat-approved').textContent = approvedCount;
+            document.getElementById('stat-rejected').textContent = rejectedCount;
+            document.getElementById('stat-amount').textContent = '$' + totalPending.toLocaleString();
+
+            if (billsData.length === 0) {
+                container.innerHTML = '';
+                noBills.classList.remove('hidden');
+                return;
+            }
+            noBills.classList.add('hidden');
+
+            container.innerHTML = billsData.map(bill => `
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 hover:shadow-lg transition-shadow" id="bill-card-${bill.id}">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-5 pb-5 border-b border-dashed border-slate-100">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl flex-shrink-0">
+                                <i class="fa-solid fa-receipt"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="text-base font-bold text-slate-900">${bill.empName}</h3>
+                                    <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${bill.empId}</span>
+                                    <span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">Pending Review</span>
+                                </div>
+                                <p class="text-sm text-slate-500"><i class="fa-solid fa-hospital text-xs mr-1"></i>${bill.hospital} | <i class="fa-regular fa-calendar text-xs mr-1"></i>Filed: ${bill.date}</p>
+                            </div>
+                        </div>
+                        <div class="text-left lg:text-right">
+                            <p class="text-xs text-slate-500 font-semibold">Bill Amount</p>
+                            <p class="text-2xl font-extrabold text-slate-900">$${bill.amount.toFixed(2)}</p>
+                            <p class="text-[10px] text-medBlue-600 font-bold">${bill.policy}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <p class="text-xs font-bold text-slate-400 uppercase mb-1.5">Reason / Diagnosis</p>
+                        <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg p-3">${bill.reason}</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                        <button onclick="openRejectModal('${bill.id}')" class="flex-1 sm:flex-initial bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-6 py-2.5 rounded-lg text-sm transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-xmark"></i> Reject Bill
+                        </button>
+                        <button onclick="openApproveModal('${bill.id}')" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-lg text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i> Approve Bill
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== APPROVE LOGIC ====================
+        function openApproveModal(id) {
+            currentActionId = id;
+            const bill = billsData.find(b => b.id === id);
+            document.getElementById('a-emp-name').textContent = bill.empName;
+            document.getElementById('a-claim-id').textContent = bill.id;
+            document.getElementById('a-amount').textContent = '$' + bill.amount.toFixed(2);
+            document.getElementById('approve-remarks').value = '';
+            document.getElementById('approve-modal').classList.remove('hidden');
+            document.getElementById('approve-modal').classList.add('flex');
+        }
+
+        function closeApproveModal() {
+            document.getElementById('approve-modal').classList.remove('flex');
+            document.getElementById('approve-modal').classList.add('hidden');
+        }
+
+        function confirmApprove() {
+            const card = document.getElementById(`bill-card-${currentActionId}`);
+            card.style.transition = 'all 0.4s ease';
+            card.style.opacity = '0';
+            card.style.transform = 'scale(0.95)';
+
+            setTimeout(() => {
+                billsData = billsData.filter(b => b.id !== currentActionId);
+                approvedCount++;
+                renderBills();
+                showToast('Bill approved successfully! Forwarded to Finance Manager.', 'success');
+            }, 400);
+
+            closeApproveModal();
+        }
+
+        // ==================== REJECT LOGIC ====================
+        function openRejectModal(id) {
+            currentActionId = id;
+            const bill = billsData.find(b => b.id === id);
+            document.getElementById('m-emp-name').textContent = bill.empName;
+            document.getElementById('m-claim-id').textContent = bill.id;
+            document.getElementById('m-amount').textContent = '$' + bill.amount.toFixed(2);
+            document.getElementById('reject-reason').value = '';
+            document.getElementById('reason-error').classList.add('hidden');
+            document.getElementById('reject-modal').classList.remove('hidden');
+            document.getElementById('reject-modal').classList.add('flex');
+        }
+
+        function closeRejectModal() {
+            document.getElementById('reject-modal').classList.remove('flex');
+            document.getElementById('reject-modal').classList.add('hidden');
+        }
+
+        function confirmReject() {
+            const reason = document.getElementById('reject-reason').value.trim();
+            if (!reason) {
+                document.getElementById('reason-error').classList.remove('hidden');
+                return;
+            }
+
+            const card = document.getElementById(`bill-card-${currentActionId}`);
+            card.style.transition = 'all 0.4s ease';
+            card.style.opacity = '0';
+            card.style.transform = 'translateX(100px)';
+
+            setTimeout(() => {
+                billsData = billsData.filter(b => b.id !== currentActionId);
+                rejectedCount++;
+                renderBills();
+                showToast('Bill has been rejected. Employee notified.', 'error');
+            }, 400);
+
+            closeRejectModal();
+        }
+
+        // Close modals on overlay click
+        document.getElementById('approve-modal').addEventListener('click', function(e) { if (e.target === this) closeApproveModal(); });
+        document.getElementById('reject-modal').addEventListener('click', function(e) { if (e.target === this) closeRejectModal(); });
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        function handleLogout() {
+            showToast('Manager logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+
+        // ==================== INIT ====================
+        renderBills();
+    </script>
+</body>
+</html>

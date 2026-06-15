@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Policy Request Details</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .modal-overlay { transition: opacity 0.3s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Admin Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="admin-dashboard.html" class="hover:text-medBlue-600 transition-colors">Dashboard</a>
+                    <a href="admin-employees.html" class="hover:text-medBlue-600 transition-colors">Employees</a>
+                    <a href="#" class="text-medBlue-600 bg-medBlue-50 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5"><i class="fa-solid fa-inbox text-xs"></i> Requests</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-bell text-xl"></i></button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-slate-800 rounded-full flex items-center justify-center text-white text-sm font-bold"><i class="fa-solid fa-users-gear text-sm"></i></div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Super Admin</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">ADM-001</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Breadcrumbs -->
+            <nav class="mb-6">
+                <ol class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <li><a href="admin-dashboard.html" class="hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-house mr-1"></i>Dashboard</a></li>
+                    <li><i class="fa-solid fa-chevron-right text-[8px]"></i></li>
+                    <li class="text-medBlue-600 font-bold">Policy Request Details</li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight flex items-center gap-3">
+                    <div class="w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-inbox"></i></div>
+                    Policy Approval Queue
+                </h1>
+                <p class="text-slate-500 mt-2 text-sm">Review employee policy requests. Approve to proceed with assignment or reject with a reason.</p>
+            </div>
+
+            <!-- Status Metrics -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Total Requests</p>
+                    <p class="text-2xl font-extrabold text-medBlue-900" id="stat-total">4</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Pending Review</p>
+                    <p class="text-2xl font-extrabold text-amber-600" id="stat-pending">4</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Approved Today</p>
+                    <p class="text-2xl font-extrabold text-emerald-600" id="stat-approved">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Rejected Today</p>
+                    <p class="text-2xl font-extrabold text-rose-600" id="stat-rejected">0</p>
+                </div>
+            </div>
+
+            <!-- Requests List -->
+            <div id="requests-container" class="space-y-5">
+                <!-- Dynamically populated -->
+            </div>
+
+            <div id="no-requests" class="hidden text-center py-20 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+                <i class="fa-solid fa-inbox text-5xl text-slate-200 mb-4 block"></i>
+                <h3 class="text-xl font-bold text-slate-500 mb-1">All Caught Up!</h3>
+                <p class="text-sm text-slate-400">There are no pending policy requests at the moment.</p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- ACTION CONFIRMATION MODAL -->
+    <div id="action-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm modal-overlay">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+            <div id="modal-header" class="p-6 text-white relative">
+                <button onclick="closeActionModal()" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl" id="modal-icon"><i class="fa-solid fa-check"></i></div>
+                    <div>
+                        <h3 class="text-lg font-bold" id="modal-title">Confirm Approval</h3>
+                        <p class="text-xs opacity-80" id="modal-subtitle">You are approving the policy request</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 space-y-2 text-sm">
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Employee:</span><span class="font-bold text-slate-900" id="m-emp-name">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Policy:</span><span class="font-bold text-slate-900" id="m-pol-name">-</span></div>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Admin Remarks <span id="remark-req" class="hidden text-rose-500">*</span></label>
+                    <textarea id="modal-remarks" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-medBlue-500 resize-none" placeholder="Add a note or reason for this action..."></textarea>
+                </div>
+                <div class="flex gap-3">
+                    <button onclick="closeActionModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-sm transition-all">Cancel</button>
+                    <button onclick="confirmAction()" id="modal-confirm-btn" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm transition-all">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Documentation</a>
+                <a href="feedback.html" class="hover:text-medBlue-600 transition-colors">Feedback</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <script>
+        // ==================== DUMMY DATA ====================
+        let requestsData = [
+            { id: 'REQ-401', empName: 'Aarav Sharma', empId: 'EMP-1049', dept: 'IT', policy: 'Corporate Cover Premium', company: 'BlueShield Corp.', reason: 'Need better family coverage as my current plan is individual. My parents are senior citizens and require medical support.', date: 'Mar 10, 2025' },
+            { id: 'REQ-402', empName: 'Priya Verma', empId: 'EMP-1048', dept: 'HR', policy: 'Accident Assist Pro', company: 'CignaPlan Ltd.', reason: 'Traveling frequently for corporate recruitment drives. Need accidental coverage for on-the-go safety.', date: 'Mar 12, 2025' },
+            { id: 'REQ-403', empName: 'Rahul Singh', empId: 'EMP-1047', dept: 'Finance', policy: 'Medicare Standard Plus', company: 'UnitedHealth Inc.', reason: 'Current individual policy is insufficient. Requesting an upgrade to a senior plan for my dependent father.', date: 'Mar 14, 2025' },
+            { id: 'REQ-404', empName: 'Sneha Patil', empId: 'EMP-1046', dept: 'Marketing', policy: 'Critical Care Shield', company: 'AetnaCorp Health', reason: 'Family history of critical illness. Want to be financially prepared for any severe medical emergencies.', date: 'Mar 15, 2025' }
+        ];
+
+        let approvedCount = 0;
+        let rejectedCount = 0;
+        let currentAction = { id: '', type: '' };
+
+        // ==================== RENDER REQUESTS ====================
+        function renderRequests() {
+            const container = document.getElementById('requests-container');
+            const noReq = document.getElementById('no-requests');
+            
+            document.getElementById('stat-total').textContent = requestsData.length + approvedCount + rejectedCount;
+            document.getElementById('stat-pending').textContent = requestsData.length;
+            document.getElementById('stat-approved').textContent = approvedCount;
+            document.getElementById('stat-rejected').textContent = rejectedCount;
+
+            if (requestsData.length === 0) {
+                container.innerHTML = '';
+                noReq.classList.remove('hidden');
+                return;
+            }
+            noReq.classList.add('hidden');
+
+            container.innerHTML = requestsData.map(req => `
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 hover:shadow-lg transition-shadow" id="req-card-${req.id}">
+                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-5 pb-5 border-b border-dashed border-slate-100">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl flex-shrink-0">
+                                <i class="fa-solid fa-file-circle-question"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="text-base font-bold text-slate-900">${req.empName}</h3>
+                                    <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${req.empId}</span>
+                                    <span class="text-[10px] font-bold text-amber-700 bg-amber-100 px-2 py-0.5 rounded">Pending</span>
+                                </div>
+                                <p class="text-sm text-slate-500"><i class="fa-solid fa-building text-xs mr-1"></i>${req.dept} Department | <i class="fa-regular fa-calendar text-xs mr-1"></i>Filed: ${req.date}</p>
+                            </div>
+                        </div>
+                        <div class="text-left md:text-right">
+                            <p class="text-xs text-slate-500 font-semibold">Requested Policy</p>
+                            <p class="text-sm font-extrabold text-medBlue-900">${req.policy}</p>
+                            <p class="text-xs text-slate-500">${req.company}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <p class="text-xs font-bold text-slate-400 uppercase mb-1.5">Reason for Request</p>
+                        <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg p-3">${req.reason}</p>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                        <button onclick="openActionModal('${req.id}', 'reject')" class="flex-1 sm:flex-initial bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold px-6 py-2.5 rounded-lg text-sm transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-xmark"></i> Reject Request
+                        </button>
+                        <button onclick="openActionModal('${req.id}', 'approve')" class="flex-1 sm:flex-initial bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-lg text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check"></i> Approve Request
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== MODAL LOGIC ====================
+        function openActionModal(id, type) {
+            const req = requestsData.find(r => r.id === id);
+            if (!req) return;
+
+            currentAction = { id, type };
+            
+            document.getElementById('m-emp-name').textContent = `${req.empName} (${req.empId})`;
+            document.getElementById('m-pol-name').textContent = `${req.policy} - ${req.company}`;
+            document.getElementById('modal-remarks').value = '';
+
+            const header = document.getElementById('modal-header');
+            const icon = document.getElementById('modal-icon');
+            const title = document.getElementById('modal-title');
+            const subtitle = document.getElementById('modal-subtitle');
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            const remarkReq = document.getElementById('remark-req');
+
+            if (type === 'approve') {
+                header.className = 'p-6 text-white relative bg-gradient-to-r from-emerald-600 to-emerald-800';
+                icon.innerHTML = '<i class="fa-solid fa-check-double"></i>';
+                title.textContent = 'Confirm Approval';
+                subtitle.textContent = 'You are approving this policy request for assignment';
+                confirmBtn.className = 'flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm transition-all';
+                confirmBtn.textContent = 'Yes, Approve';
+                remarkReq.classList.add('hidden');
+            } else {
+                header.className = 'p-6 text-white relative bg-gradient-to-r from-rose-600 to-rose-800';
+                icon.innerHTML = '<i class="fa-solid fa-ban"></i>';
+                title.textContent = 'Confirm Rejection';
+                subtitle.textContent = 'You are rejecting this policy request';
+                confirmBtn.className = 'flex-1 bg-rose-600 hover:bg-rose-700 text-white font-bold py-3 rounded-xl text-sm transition-all';
+                confirmBtn.textContent = 'Yes, Reject';
+                remarkReq.classList.remove('hidden');
+            }
+
+            document.getElementById('action-modal').classList.remove('hidden');
+            document.getElementById('action-modal').classList.add('flex');
+        }
+
+        function closeActionModal() {
+            document.getElementById('action-modal').classList.remove('flex');
+            document.getElementById('action-modal').classList.add('hidden');
+        }
+
+        document.getElementById('action-modal').addEventListener('click', function(e) { if (e.target === this) closeActionModal(); });
+
+        // ==================== CONFIRM ACTION ====================
+        function confirmAction() {
+            const remarks = document.getElementById('modal-remarks').value.trim();
+            const { id, type } = currentAction;
+            const req = requestsData.find(r => r.id === id);
+
+            if (type === 'reject' && !remarks) {
+                showToast('Please provide a reason for rejecting the request.', 'error');
+                return;
+            }
+
+            // Remove card with animation
+            const card = document.getElementById(`req-card-${id}`);
+            if (card) {
+                card.style.transition = 'all 0.4s ease';
+                card.style.opacity = '0';
+                card.style.transform = 'translateX(100px)';
+            }
+
+            setTimeout(() => {
+                requestsData = requestsData.filter(r => r.id !== id);
+                
+                if (type === 'approve') {
+                    approvedCount++;
+                    showToast(`Request for ${req.empName} approved! Proceed to assign policy.`, 'success');
+                } else {
+                    rejectedCount++;
+                    showToast(`Request for ${req.empName} has been rejected.`, 'error');
+                }
+
+                renderRequests();
+            }, 400);
+
+            closeActionModal();
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        function handleLogout() {
+            showToast('Admin logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+
+        // ==================== INIT ====================
+        renderRequests();
+    </script>
+</body>
+</html>

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Finance Process Payments</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .modal-overlay { transition: opacity 0.3s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR (Finance Manager State) -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Finance Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="#" class="text-medBlue-600 bg-medBlue-50 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5"><i class="fa-solid fa-wallet text-xs"></i> Process Payments</a>
+                    <a href="profile.html" class="hover:text-medBlue-600 transition-colors">My Profile</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-teal-600 rounded-full flex items-center justify-center text-white text-sm font-bold"><i class="fa-solid fa-wallet text-sm"></i></div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Vikram Malhotra</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">FIN-201 (Finance)</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight flex items-center gap-3">
+                    <div class="w-10 h-10 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-credit-card"></i></div>
+                    Payment Processing Queue
+                </h1>
+                <p class="text-slate-500 mt-2 text-sm">Review manager-approved bills, process payment settlements to employee bank accounts, and close requests.</p>
+            </div>
+
+            <!-- Metrics Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Pending Payouts</p>
+                    <p class="text-2xl font-extrabold text-amber-600" id="stat-pending">3</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Settled Today</p>
+                    <p class="text-2xl font-extrabold text-teal-600" id="stat-settled">0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Total Disbursed</p>
+                    <p class="text-2xl font-extrabold text-emerald-600" id="stat-disbursed">$0</p>
+                </div>
+                <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200/70">
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Queue Amount</p>
+                    <p class="text-2xl font-extrabold text-medBlue-900" id="stat-queue">$1,790</p>
+                </div>
+            </div>
+
+            <!-- Payment Queue List -->
+            <div id="payments-container" class="space-y-6">
+                <!-- Dynamically populated -->
+            </div>
+
+            <div id="no-payments" class="hidden text-center py-20 bg-white rounded-2xl border border-slate-200/80 shadow-sm">
+                <i class="fa-solid fa-clipboard-check text-5xl text-teal-200 mb-4 block"></i>
+                <h3 class="text-xl font-bold text-slate-500 mb-1">All Payments Processed!</h3>
+                <p class="text-sm text-slate-400">No pending settlements. Have a great day!</p>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- PROCESS PAYMENT MODAL -->
+    <div id="payment-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm modal-overlay">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden">
+            <div class="bg-gradient-to-r from-teal-600 to-teal-800 p-6 text-white relative">
+                <button onclick="closePaymentModal()" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-building-columns"></i></div>
+                    <div>
+                        <h3 class="text-lg font-bold">Process Settlement</h3>
+                        <p class="text-xs opacity-80">Credit amount to employee bank account & close request</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-6">
+                <!-- Bill Summary -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 mb-5 space-y-2 text-sm">
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Employee:</span><span class="font-bold text-slate-900" id="p-emp-name">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Claim ID:</span><span class="font-bold text-slate-900" id="p-claim-id">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Settlement Amount:</span><span class="font-extrabold text-teal-700 text-base" id="p-amount">-</span></div>
+                    <div class="flex justify-between"><span class="text-slate-500 font-medium">Manager Note:</span><span class="font-semibold text-slate-700 text-right max-w-[200px]" id="p-mgr-note">-</span></div>
+                </div>
+
+                <!-- Payment Form -->
+                <form onsubmit="confirmPayment(event)" class="space-y-4">
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Transaction ID <span class="text-rose-500">*</span></label>
+                            <input type="text" id="pay-txn" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-teal-500" placeholder="e.g. TXN-88451236" required>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Payment Date <span class="text-rose-500">*</span></label>
+                            <input type="date" id="pay-date" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-teal-500" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Credited To (Bank Account)</label>
+                        <input type="text" id="pay-bank" class="w-full bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-sm text-slate-600 cursor-not-allowed" disabled>
+                        <p class="text-[10px] text-slate-400 mt-1">Auto-filled from employee profile</p>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Finance Remarks</label>
+                        <textarea id="pay-remarks" rows="2" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-teal-500 resize-none" placeholder="Payment processed..."></textarea>
+                    </div>
+                    
+                    <div class="bg-amber-50 border border-amber-200 rounded-lg p-3 text-xs text-amber-800 flex items-start gap-2">
+                        <i class="fa-solid fa-triangle-exclamation mt-0.5"></i>
+                        <span>Confirming will mark this request as <strong>CLOSED</strong> and the employee will be notified of the settlement.</span>
+                    </div>
+
+                    <div class="flex gap-3 pt-2">
+                        <button type="button" onclick="closePaymentModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-sm transition-all">Cancel</button>
+                        <button type="submit" class="flex-1 bg-teal-600 hover:bg-teal-700 text-white font-bold py-3 rounded-xl text-sm transition-all flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-check-double"></i> Credit & Close Request
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="feedback.html" class="hover:text-medBlue-600 transition-colors">Feedback</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <script>
+        // ==================== DUMMY DATA ====================
+        let paymentsData = [
+            { id: 'CLM-20451', empName: 'Aarav Sharma', empId: 'EMP-1049', hospital: 'St. Jude General', amount: 1250, date: 'Jan 15, 2025', reason: 'Emergency appendix surgery and 3-day hospitalization.', policy: 'Corporate Cover Premium', bank: 'HDFC Bank - 50100XXXXX2345', mgrNote: 'Verified with HR. Approved for full amount.' },
+            { id: 'CLM-20531', empName: 'Vivek Joshi', empId: 'EMP-1045', hospital: 'Apollo Pharmacy', amount: 340, date: 'Feb 10, 2025', reason: 'Prescribed medication for viral fever.', policy: 'Critical Care Shield', bank: 'SBI - 20210XXXXX8901', mgrNote: 'Approved. Please process immediately.' },
+            { id: 'CLM-20642', empName: 'Rahul Singh', empId: 'EMP-1047', hospital: 'MedStar Health', amount: 200, date: 'Mar 05, 2025', reason: 'General consultation and blood work.', policy: 'Accident Assist Pro', bank: 'ICICI - 10020XXXXX5678', mgrNote: 'Partial approval. Co-pay applied.' }
+        ];
+
+        let settledCount = 0;
+        let totalDisbursed = 0;
+        let currentActionId = null;
+
+        // ==================== RENDER PAYMENTS ====================
+        function renderPayments() {
+            const container = document.getElementById('payments-container');
+            const noPayments = document.getElementById('no-payments');
+
+            const queueAmount = paymentsData.reduce((sum, b) => sum + b.amount, 0);
+            document.getElementById('stat-pending').textContent = paymentsData.length;
+            document.getElementById('stat-settled').textContent = settledCount;
+            document.getElementById('stat-disbursed').textContent = '$' + totalDisbursed.toLocaleString();
+            document.getElementById('stat-queue').textContent = '$' + queueAmount.toLocaleString();
+
+            if (paymentsData.length === 0) {
+                container.innerHTML = '';
+                noPayments.classList.remove('hidden');
+                return;
+            }
+            noPayments.classList.add('hidden');
+
+            container.innerHTML = paymentsData.map(bill => `
+                <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80 hover:shadow-lg transition-shadow" id="bill-card-${bill.id}">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-5 pb-5 border-b border-dashed border-slate-100">
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 bg-sky-50 text-sky-600 rounded-xl flex items-center justify-center text-xl flex-shrink-0">
+                                <i class="fa-solid fa-wallet"></i>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-2 mb-1">
+                                    <h3 class="text-base font-bold text-slate-900">${bill.empName}</h3>
+                                    <span class="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded">${bill.empId}</span>
+                                    <span class="text-[10px] font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded flex items-center gap-1"><i class="fa-solid fa-check text-[8px]"></i> Manager Approved</span>
+                                </div>
+                                <p class="text-sm text-slate-500"><i class="fa-solid fa-hospital text-xs mr-1"></i>${bill.hospital} | <i class="fa-regular fa-calendar text-xs mr-1"></i>Filed: ${bill.date}</p>
+                            </div>
+                        </div>
+                        <div class="text-left lg:text-right">
+                            <p class="text-xs text-slate-500 font-semibold">Settlement Amount</p>
+                            <p class="text-2xl font-extrabold text-teal-700">$${bill.amount.toFixed(2)}</p>
+                            <p class="text-[10px] text-medBlue-600 font-bold">${bill.policy}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="grid md:grid-cols-2 gap-4 mb-6">
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase mb-1.5">Reason / Diagnosis</p>
+                            <p class="text-sm text-slate-600 leading-relaxed bg-slate-50 border border-slate-100 rounded-lg p-3">${bill.reason}</p>
+                        </div>
+                        <div>
+                            <p class="text-xs font-bold text-slate-400 uppercase mb-1.5">Manager's Approval Note</p>
+                            <p class="text-sm text-slate-600 leading-relaxed bg-emerald-50 border border-emerald-100 rounded-lg p-3 italic">"${bill.mgrNote}"</p>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3 justify-end">
+                        <button onclick="openPaymentModal('${bill.id}')" class="flex-1 sm:flex-initial bg-teal-600 hover:bg-teal-700 text-white font-bold px-6 py-2.5 rounded-lg text-sm transition-all shadow-md flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-building-columns"></i> Process Payment & Close
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== PAYMENT MODAL LOGIC ====================
+        function openPaymentModal(id) {
+            currentActionId = id;
+            const bill = paymentsData.find(b => b.id === id);
+            
+            document.getElementById('p-emp-name').textContent = `${bill.empName} (${bill.empId})`;
+            document.getElementById('p-claim-id').textContent = bill.id;
+            document.getElementById('p-amount').textContent = '$' + bill.amount.toFixed(2);
+            document.getElementById('p-mgr-note').textContent = bill.mgrNote;
+            document.getElementById('pay-bank').value = bill.bank;
+            
+            // Set today's date as default payment date
+            document.getElementById('pay-date').value = new Date().toISOString().split('T')[0];
+            document.getElementById('pay-txn').value = '';
+
+            document.getElementById('payment-modal').classList.remove('hidden');
+            document.getElementById('payment-modal').classList.add('flex');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('payment-modal').classList.remove('flex');
+            document.getElementById('payment-modal').classList.add('hidden');
+        }
+
+        function confirmPayment(e) {
+            e.preventDefault();
+            const txn = document.getElementById('pay-txn').value.trim();
+            
+            if (!txn) {
+                showToast('Transaction ID is required to process payment.', 'error');
+                return;
+            }
+
+            const card = document.getElementById(`bill-card-${currentActionId}`);
+            card.style.transition = 'all 0.4s ease';
+            card.style.opacity = '0';
+            card.style.transform = 'scale(0.95)';
+
+            const bill = paymentsData.find(b => b.id === currentActionId);
+
+            setTimeout(() => {
+                paymentsData = paymentsData.filter(b => b.id !== currentActionId);
+                settledCount++;
+                totalDisbursed += bill.amount;
+                renderPayments();
+                showToast(`Payment of $${bill.amount.toFixed(2)} credited to ${bill.empName}'s account. Request Closed.`, 'success');
+            }, 400);
+
+            closePaymentModal();
+        }
+
+        document.getElementById('payment-modal').addEventListener('click', function(e) { if (e.target === this) closePaymentModal(); });
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        function handleLogout() {
+            showToast('Finance Manager logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+
+        // ==================== INIT ====================
+        renderPayments();
+    </script>
+</body>
+</html>

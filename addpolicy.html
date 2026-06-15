@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Manage Policy Plans</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR (Admin State) -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Admin Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="admin-dashboard.html" class="hover:text-medBlue-600 transition-colors">Dashboard</a>
+                    <a href="admin-companies.html" class="hover:text-medBlue-600 transition-colors">Companies</a>
+                    <a href="#" class="text-medBlue-600 bg-medBlue-50 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5"><i class="fa-solid fa-file-invoice-dollar text-xs"></i> Policies</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-slate-800 rounded-full flex items-center justify-center text-white text-sm font-bold"><i class="fa-solid fa-users-gear text-sm"></i></div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Super Admin</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">ADM-001</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Breadcrumbs -->
+            <nav class="mb-6">
+                <ol class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <li><a href="admin-dashboard.html" class="hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-house mr-1"></i>Dashboard</a></li>
+                    <li><i class="fa-solid fa-chevron-right text-[8px]"></i></li>
+                    <li class="text-medBlue-600 font-bold">Manage Policy Plans</li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="mb-8">
+                <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight flex items-center gap-3">
+                    <div class="w-10 h-10 bg-medBlue-50 text-medBlue-600 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    Insurance Policy Plans
+                </h1>
+                <p class="text-slate-500 mt-2 text-sm">Define new policy structures under registered insurance companies, or modify existing plan details.</p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                
+                <!-- LEFT COLUMN: Add/Edit Form -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200/80">
+                        
+                        <!-- Form Header Toggle -->
+                        <div class="flex items-center justify-between mb-6 border-b border-slate-100 pb-4">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 bg-medBlue-50 text-medBlue-600 rounded-xl flex items-center justify-center text-lg" id="form-icon"><i class="fa-solid fa-plus"></i></div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800 text-base" id="form-title">Define New Policy Plan</h3>
+                                    <p class="text-xs text-slate-400" id="form-subtitle">Attach a new plan to an existing insurance company</p>
+                                </div>
+                            </div>
+                            <button id="cancel-edit-btn" onclick="resetFormMode()" class="hidden bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold px-4 py-2 rounded-lg text-xs transition-all items-center gap-1.5">
+                                <i class="fa-solid fa-xmark"></i> Cancel
+                            </button>
+                        </div>
+
+                        <!-- Error Box -->
+                        <div id="error-box" class="hidden mb-6 bg-rose-50 border border-rose-200 text-rose-700 text-sm font-semibold px-4 py-3 rounded-xl flex items-center gap-2">
+                            <i class="fa-solid fa-circle-exclamation"></i>
+                            <span id="error-text">Please fill all required fields.</span>
+                        </div>
+
+                        <form id="policyForm" onsubmit="handlePolicySubmit(event)" class="space-y-6">
+                            
+                            <!-- Section 1: Policy Association -->
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2"><i class="fa-solid fa-link text-slate-300"></i> Policy Association</h4>
+                                <div class="grid sm:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Insurance Company <span class="text-rose-500">*</span></label>
+                                        <select id="pol-company" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 appearance-none" required>
+                                            <option value="">-- Select Company --</option>
+                                            <option>BlueShield Corp.</option>
+                                            <option>UnitedHealth Inc.</option>
+                                            <option>CignaPlan Ltd.</option>
+                                            <option>AetnaCorp Health</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Plan Name <span class="text-rose-500">*</span></label>
+                                        <input type="text" id="pol-name" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500" placeholder="e.g. Corporate Cover Premium" required>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 2: Coverage & Financials -->
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2"><i class="fa-solid fa-sack-dollar text-slate-300"></i> Coverage & Financials</h4>
+                                <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Coverage Type <span class="text-rose-500">*</span></label>
+                                        <select id="pol-type" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 appearance-none" required>
+                                            <option value="">-- Select Type --</option>
+                                            <option>Individual</option>
+                                            <option>Family Floater</option>
+                                            <option>Senior Citizen</option>
+                                            <option>Critical Illness</option>
+                                            <option>Accident</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Sum Insured ($)<span class="text-rose-500">*</span></label>
+                                        <input type="number" id="pol-sum" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500" placeholder="e.g. 50000" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Premium ($/Month)<span class="text-rose-500">*</span></label>
+                                        <input type="number" id="pol-premium" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500" placeholder="e.g. 150" required>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Co-Pay (%)</label>
+                                        <input type="number" id="pol-copay" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500" placeholder="e.g. 10">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Entry Age (Min-Max)</label>
+                                        <input type="text" id="pol-age" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500" placeholder="e.g. 18-65 Years">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Initial Waiting Period</label>
+                                        <input type="text" id="pol-waiting" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500" placeholder="e.g. 30 Days">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section 3: Description -->
+                            <div>
+                                <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-4 flex items-center gap-2"><i class="fa-solid fa-clipboard-list text-slate-300"></i> Plan Details</h4>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Coverage Highlights / Description <span class="text-rose-500">*</span></label>
+                                    <textarea id="pol-desc" rows="4" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 resize-none" placeholder="Describe what is covered under this plan (e.g. Hospitalization, Maternity, Ambulance)..." required></textarea>
+                                </div>
+                            </div>
+
+                            <!-- Action Buttons -->
+                            <div class="flex flex-col sm:flex-row items-center justify-end gap-4 pt-4 border-t border-slate-100">
+                                <button type="button" onclick="resetFormMode()" class="w-full sm:w-auto border border-slate-200 hover:border-slate-300 text-slate-600 hover:text-slate-800 font-semibold px-6 py-3 rounded-lg transition-all text-sm flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-rotate-left"></i> Reset
+                                </button>
+                                <button type="submit" id="submit-btn" class="w-full sm:w-auto bg-medBlue-600 hover:bg-medBlue-700 text-white font-bold px-8 py-3 rounded-lg transition-all shadow-lg shadow-medBlue-600/20 flex items-center justify-center gap-2 text-sm">
+                                    <i class="fa-solid fa-floppy-disk"></i> <span id="submit-btn-text">Save Plan Structure</span>
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- RIGHT COLUMN: Existing Policies List -->
+                <div class="space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80">
+                        <h3 class="font-bold text-medBlue-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-list text-medBlue-500"></i> Existing Plans</h3>
+                        <div class="space-y-3 max-h-[600px] overflow-y-auto pr-1" id="policy-list">
+                            <!-- Dynamically populated -->
+                        </div>
+                    </div>
+
+                    <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 flex items-start gap-4">
+                        <div class="w-10 h-10 bg-amber-100 text-amber-600 rounded-xl flex items-center justify-center flex-shrink-0">
+                            <i class="fa-solid fa-lightbulb"></i>
+                        </div>
+                        <div>
+                            <h4 class="text-sm font-bold text-amber-900 mb-1">Plan Structure</h4>
+                            <p class="text-xs text-amber-800 leading-relaxed">Make sure the Sum Insured, Premium, and Co-pay percentages align with the underwriter's official policy document before adding.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Documentation</a>
+                <a href="feedback.html" class="hover:text-medBlue-600 transition-colors">Feedback</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <script>
+        // ==================== DUMMY DATA ====================
+        let policiesData = [
+            { id: 1, company: 'BlueShield Corp.', name: 'Corporate Cover Premium', type: 'Family Floater', sum: 500000, premium: 150, copay: 10, age: '18-65 Years', waiting: '30 Days', desc: 'Comprehensive medical care, hospitalization, outpatient, and maternity benefits.' },
+            { id: 2, company: 'UnitedHealth Inc.', name: 'Medicare Standard Plus', type: 'Senior Citizen', sum: 300000, premium: 200, copay: 15, age: '60-80 Years', waiting: '60 Days', desc: 'Senior benefits with expanded medicine coverage, specialist treatments, and tele-consultations.' },
+            { id: 3, company: 'CignaPlan Ltd.', name: 'Accident Assist Pro', type: 'Accident', sum: 200000, premium: 75, copay: 0, age: '18-70 Years', waiting: 'No Waiting', desc: 'Instant post-trauma support, 100% emergency transport cover, and direct payout.' },
+            { id: 4, company: 'AetnaCorp Health', name: 'Critical Care Shield', type: 'Critical Illness', sum: 800000, premium: 300, copay: 20, age: '18-60 Years', waiting: '90 Days', desc: 'Life-threatening procedures, multi-organ treatment, and long-term therapy coverage.' }
+        ];
+        let editingId = null;
+
+        // ==================== RENDER POLICIES LIST ====================
+        function renderPolicies() {
+            const list = document.getElementById('policy-list');
+            
+            if (policiesData.length === 0) {
+                list.innerHTML = '<div class="text-center py-6 text-slate-400 text-sm">No policies defined yet.</div>';
+                return;
+            }
+
+            list.innerHTML = policiesData.map(p => `
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 hover:border-medBlue-300 transition-all ${editingId === p.id ? 'ring-2 ring-medBlue-500 border-medBlue-500 bg-medBlue-50' : ''}">
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <h4 class="text-sm font-bold text-slate-800">${p.name}</h4>
+                        <span class="text-[9px] font-bold text-purple-700 bg-purple-100 px-1.5 py-0.5 rounded flex-shrink-0">${p.type}</span>
+                    </div>
+                    <p class="text-xs text-medBlue-600 font-semibold mb-2"><i class="fa-solid fa-building-shield text-[10px] mr-1"></i>${p.company}</p>
+                    
+                    <div class="grid grid-cols-2 gap-2 mb-3 text-[10px]">
+                        <div class="bg-white border border-slate-100 rounded-lg p-2 text-center">
+                            <span class="text-slate-400 block font-bold uppercase">Coverage</span>
+                            <span class="text-slate-800 font-extrabold">$${(p.sum/1000).toFixed(0)}K</span>
+                        </div>
+                        <div class="bg-white border border-slate-100 rounded-lg p-2 text-center">
+                            <span class="text-slate-400 block font-bold uppercase">Premium</span>
+                            <span class="text-slate-800 font-extrabold">$${p.premium}/m</span>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button onclick="editPolicy(${p.id})" class="flex-1 bg-white border border-slate-200 hover:bg-medBlue-50 hover:border-medBlue-300 text-medBlue-700 font-semibold py-1.5 rounded-lg text-[10px] transition-all flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-pen-to-square"></i> Edit
+                        </button>
+                        <button onclick="deletePolicy(${p.id})" class="flex-1 bg-white border border-slate-200 hover:bg-rose-50 hover:border-rose-300 text-rose-700 font-semibold py-1.5 rounded-lg text-[10px] transition-all flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-trash-can"></i> Delete
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // ==================== FORM SUBMISSION ====================
+        function handlePolicySubmit(e) {
+            e.preventDefault();
+            const company = document.getElementById('pol-company').value;
+            const name = document.getElementById('pol-name').value.trim();
+            const type = document.getElementById('pol-type').value;
+            const sum = document.getElementById('pol-sum').value;
+            const premium = document.getElementById('pol-premium').value;
+            const copay = document.getElementById('pol-copay').value || 0;
+            const age = document.getElementById('pol-age').value.trim();
+            const waiting = document.getElementById('pol-waiting').value.trim();
+            const desc = document.getElementById('pol-desc').value.trim();
+
+            if (!company || !name || !type || !sum || !premium || !desc) {
+                document.getElementById('error-text').textContent = 'Please fill all the required fields.';
+                document.getElementById('error-box').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('error-box').classList.add('hidden');
+
+            if (editingId) {
+                const index = policiesData.findIndex(p => p.id === editingId);
+                if (index !== -1) {
+                    policiesData[index] = { id: editingId, company, name, type, sum: parseFloat(sum), premium: parseFloat(premium), copay: parseFloat(copay), age, waiting, desc };
+                }
+                showToast(`"${name}" plan updated successfully!`, 'success');
+            } else {
+                const newId = policiesData.length > 0 ? Math.max(...policiesData.map(p => p.id)) + 1 : 1;
+                policiesData.push({ id: newId, company, name, type, sum: parseFloat(sum), premium: parseFloat(premium), copay: parseFloat(copay), age, waiting, desc });
+                showToast(`"${name}" plan added to ${company}!`, 'success');
+            }
+
+            resetFormMode();
+            renderPolicies();
+        }
+
+        // ==================== EDIT POLICY ====================
+        function editPolicy(id) {
+            const policy = policiesData.find(p => p.id === id);
+            if (!policy) return;
+
+            editingId = id;
+            document.getElementById('pol-company').value = policy.company;
+            document.getElementById('pol-name').value = policy.name;
+            document.getElementById('pol-type').value = policy.type;
+            document.getElementById('pol-sum').value = policy.sum;
+            document.getElementById('pol-premium').value = policy.premium;
+            document.getElementById('pol-copay').value = policy.copay;
+            document.getElementById('pol-age').value = policy.age;
+            document.getElementById('pol-waiting').value = policy.waiting;
+            document.getElementById('pol-desc').value = policy.desc;
+
+            // Update UI to Edit Mode
+            document.getElementById('form-title').textContent = `Editing: ${policy.name}`;
+            document.getElementById('form-subtitle').textContent = 'Modify the plan details and save changes';
+            document.getElementById('form-icon').innerHTML = '<i class="fa-solid fa-pen-to-square"></i>';
+            document.getElementById('form-icon').className = 'w-10 h-10 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-lg';
+            document.getElementById('submit-btn-text').textContent = 'Update Plan';
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+            document.getElementById('cancel-edit-btn').classList.add('flex');
+
+            renderPolicies();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==================== DELETE POLICY ====================
+        function deletePolicy(id) {
+            const policy = policiesData.find(p => p.id === id);
+            if (!policy) return;
+
+            policiesData = policiesData.filter(p => p.id !== id);
+            renderPolicies();
+            showToast(`"${policy.name}" plan has been deleted.`, 'error');
+
+            if (editingId === id) {
+                resetFormMode();
+            }
+        }
+
+        // ==================== RESET FORM MODE ====================
+        function resetFormMode() {
+            editingId = null;
+            document.getElementById('policyForm').reset();
+            
+            // Reset UI to Add Mode
+            document.getElementById('form-title').textContent = 'Define New Policy Plan';
+            document.getElementById('form-subtitle').textContent = 'Attach a new plan to an existing insurance company';
+            document.getElementById('form-icon').innerHTML = '<i class="fa-solid fa-plus"></i>';
+            document.getElementById('form-icon').className = 'w-10 h-10 bg-medBlue-50 text-medBlue-600 rounded-xl flex items-center justify-center text-lg';
+            document.getElementById('submit-btn-text').textContent = 'Save Plan Structure';
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+            document.getElementById('cancel-edit-btn').classList.remove('flex');
+            document.getElementById('error-box').classList.add('hidden');
+
+            renderPolicies();
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        function handleLogout() {
+            showToast('Admin logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+
+        // ==================== INIT ====================
+        renderPolicies();
+    </script>
+</body>
+</html>

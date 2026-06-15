@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - View Employees</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        .modal-overlay { transition: opacity 0.3s ease; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Admin Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="admin-dashboard.html" class="hover:text-medBlue-600 transition-colors">Dashboard</a>
+                    <a href="#" class="text-medBlue-600 bg-medBlue-50 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5"><i class="fa-solid fa-users text-xs"></i> Employees</a>
+                    <a href="admin-policies.html" class="hover:text-medBlue-600 transition-colors">Policies</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-bell text-xl"></i></button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-slate-800 rounded-full flex items-center justify-center text-white text-sm font-bold"><i class="fa-solid fa-users-gear text-sm"></i></div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Super Admin</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">ADM-001</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- Breadcrumbs -->
+            <nav class="mb-6">
+                <ol class="flex items-center gap-2 text-xs font-medium text-slate-400">
+                    <li><a href="admin-dashboard.html" class="hover:text-medBlue-600 transition-colors"><i class="fa-solid fa-house mr-1"></i>Dashboard</a></li>
+                    <li><i class="fa-solid fa-chevron-right text-[8px]"></i></li>
+                    <li class="text-medBlue-600 font-bold">Employee Directory</li>
+                </ol>
+            </nav>
+
+            <!-- Header -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight flex items-center gap-3">
+                        <div class="w-10 h-10 bg-sky-50 text-sky-600 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-users"></i></div>
+                        Employee Directory
+                    </h1>
+                    <p class="text-slate-500 mt-2 text-sm">View, search, and manage all registered employees and their policy assignments.</p>
+                </div>
+                <a href="admin-register-employee.html" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition-all shadow-md flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Add New Employee
+                </a>
+            </div>
+
+            <!-- Filters -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 mb-6 flex flex-col sm:flex-row gap-4 items-center">
+                <div class="relative flex-1 w-full">
+                    <i class="fa-solid fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-300 text-sm"></i>
+                    <input type="text" id="search-input" onkeyup="filterEmployees()" class="w-full bg-slate-50 border border-slate-200 rounded-lg pl-10 pr-4 py-2.5 text-sm focus:ring-2 focus:ring-medBlue-500" placeholder="Search by Name or Employee ID...">
+                </div>
+                <select id="filter-dept" onchange="filterEmployees()" class="w-full sm:w-48 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 appearance-none">
+                    <option value="">All Departments</option>
+                    <option>IT</option>
+                    <option>HR</option>
+                    <option>Finance</option>
+                    <option>Marketing</option>
+                    <option>Operations</option>
+                </select>
+                <select id="filter-status" onchange="filterEmployees()" class="w-full sm:w-40 bg-slate-50 border border-slate-200 rounded-lg px-4 py-2.5 text-sm font-medium focus:ring-2 focus:ring-medBlue-500 appearance-none">
+                    <option value="">All Status</option>
+                    <option>Active</option>
+                    <option>Inactive</option>
+                </select>
+            </div>
+
+            <!-- Employees Table -->
+            <div class="bg-white rounded-2xl shadow-md border border-slate-200/80 overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                <th class="py-4 px-6">Employee Info</th>
+                                <th class="py-4 px-4">Department</th>
+                                <th class="py-4 px-4">Assigned Policy</th>
+                                <th class="py-4 px-4 text-center">Status</th>
+                                <th class="py-4 px-4 text-right">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="employee-table-body" class="divide-y divide-slate-100">
+                            <!-- Dynamic rows -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="no-results" class="hidden text-center py-16">
+                    <i class="fa-solid fa-user-slash text-4xl text-slate-200 mb-4 block"></i>
+                    <h3 class="text-lg font-bold text-slate-500 mb-1">No Employees Found</h3>
+                    <p class="text-sm text-slate-400">Try adjusting your search or filter criteria.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- VIEW EMPLOYEE DETAIL MODAL -->
+    <div id="detail-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm modal-overlay">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-3xl w-full mx-4 overflow-hidden max-h-[90vh] overflow-y-auto">
+            <div class="bg-gradient-to-r from-medBlue-700 to-medBlue-900 p-6 text-white relative">
+                <button onclick="closeModal()" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-xl"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-4">
+                    <div class="w-14 h-14 bg-white/10 rounded-full flex items-center justify-center text-2xl font-bold border border-white/20" id="modal-avatar">AS</div>
+                    <div>
+                        <h3 class="text-xl font-extrabold" id="modal-name">Aarav Sharma</h3>
+                        <p class="text-sm text-medBlue-200"><span id="modal-id">EMP-1049</span> | <span id="modal-desig">Software Engineer</span></p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="p-6 space-y-6">
+                <!-- Personal & Contact Grid -->
+                <div class="grid sm:grid-cols-2 gap-6">
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2"><i class="fa-solid fa-user text-slate-300"></i> Personal Info</h4>
+                        <div class="space-y-3 text-sm">
+                            <div><span class="text-slate-500 block text-xs font-bold uppercase">Full Name</span><span class="font-semibold text-slate-800" id="m-fullname">Aarav Sharma</span></div>
+                            <div><span class="text-slate-500 block text-xs font-bold uppercase">Date of Birth</span><span class="font-semibold text-slate-800" id="m-dob">15 March 1992</span></div>
+                            <div><span class="text-slate-500 block text-xs font-bold uppercase">Email</span><span class="font-semibold text-slate-800" id="m-email">aarav@medicareplus.com</span></div>
+                            <div><span class="text-slate-500 block text-xs font-bold uppercase">Phone</span><span class="font-semibold text-slate-800" id="m-phone">+91 800-650-3163</span></div>
+                        </div>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2"><i class="fa-solid fa-briefcase text-slate-300"></i> Employment Info</h4>
+                        <div class="space-y-3 text-sm">
+                            <div><span class="text-slate-500 block text-xs font-bold uppercase">Department</span><span class="font-semibold text-slate-800" id="m-dept">IT</span></div>
+                            <div><span class="text-slate-500 block text-xs font-bold uppercase">Date of Joining</span><span class="font-semibold text-slate-800" id="m-doj">10 Jan 2020</span></div>
+                            <div><span class="text-slate-500 block text-xs font-bold uppercase">Reporting Mgr</span><span class="font-semibold text-slate-800" id="m-mgr">Rakesh Verma</span></div>
+                            <div><span class="text-slate-500 block text-xs font-bold uppercase">Status</span><span class="font-semibold" id="m-status">Active</span></div>
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <!-- Policy Details -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2"><i class="fa-solid fa-shield-heart text-emerald-500"></i> Policy Assignment</h4>
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4" id="m-policy-box">
+                        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                            <div><span class="text-emerald-700 block text-xs font-bold uppercase">Policy Name</span><span class="font-bold text-emerald-900" id="m-policy">Corporate Cover Premium</span></div>
+                            <div><span class="text-emerald-700 block text-xs font-bold uppercase">Provider</span><span class="font-bold text-emerald-900" id="m-provider">BlueShield Corp.</span></div>
+                            <div><span class="text-emerald-700 block text-xs font-bold uppercase">Coverage</span><span class="font-bold text-emerald-900" id="m-coverage">Family Floater</span></div>
+                            <div><span class="text-emerald-700 block text-xs font-bold uppercase">Expiry</span><span class="font-bold text-emerald-900" id="m-expiry">Dec 31, 2025</span></div>
+                        </div>
+                    </div>
+                    <div id="m-no-policy" class="hidden bg-slate-50 border border-slate-200 rounded-xl p-4 text-center text-sm text-slate-500">
+                        <i class="fa-solid fa-file-circle-xmark text-slate-300 text-xl mb-2 block"></i>
+                        No policy assigned to this employee yet.
+                    </div>
+                </div>
+
+                <hr class="border-slate-100">
+
+                <!-- System Credentials -->
+                <div>
+                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 flex items-center gap-2"><i class="fa-solid fa-key text-amber-500"></i> System Credentials</h4>
+                    <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                            <span class="text-slate-500 block text-xs font-bold uppercase">Username</span>
+                            <span class="font-bold text-slate-800" id="m-username">aarav.sharma</span>
+                        </div>
+                        <div class="bg-slate-50 border border-slate-200 rounded-lg p-3">
+                            <span class="text-slate-500 block text-xs font-bold uppercase">Temp Password</span>
+                            <span class="font-bold text-rose-600" id="m-password">Temp@1234</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="px-6 pb-6 flex gap-3">
+                <button onclick="closeModal()" class="flex-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 rounded-xl text-sm transition-all">Close</button>
+                <a href="admin-register-employee.html" class="flex-1 bg-medBlue-600 hover:bg-medBlue-700 text-white font-bold py-3 rounded-xl text-sm transition-all text-center">Edit Employee</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <script>
+        // ==================== DUMMY DATA ====================
+        let employeesData = [
+            { id: 'EMP-1049', name: 'Aarav Sharma', dept: 'IT', desig: 'Sr. Software Engineer', dob: '15 March 1992', email: 'aarav@medicareplus.com', phone: '+91 800-650-3163', doj: '10 Jan 2020', manager: 'Rakesh Verma', status: 'Active', username: 'aarav.sharma', password: 'Temp@1234', policy: 'Corporate Cover Premium', provider: 'BlueShield Corp.', coverage: 'Family Floater', expiry: 'Dec 31, 2025' },
+            { id: 'EMP-1048', name: 'Priya Verma', dept: 'HR', desig: 'HR Manager', dob: '22 July 1989', email: 'priya@medicareplus.com', phone: '+91 987-654-3210', doj: '05 Mar 2018', manager: 'Sunita Kumari', status: 'Active', username: 'priya.verma', password: 'Priya@99', policy: 'Medicare Standard Plus', provider: 'UnitedHealth Inc.', coverage: 'Individual', expiry: 'Mar 15, 2026' },
+            { id: 'EMP-1047', name: 'Rahul Singh', dept: 'Finance', desig: 'Financial Analyst', dob: '10 Oct 1995', email: 'rahul@medicareplus.com', phone: '+91 876-543-2109', doj: '14 Jun 2021', manager: 'Vikram Malhotra', status: 'Active', username: 'rahul.singh', password: 'Rahul@21', policy: '', provider: '', coverage: '', expiry: '' },
+            { id: 'EMP-1046', name: 'Sneha Patil', dept: 'Marketing', desig: 'Content Strategist', dob: '04 Jan 1994', email: 'sneha@medicareplus.com', phone: '+91 765-432-1098', doj: '22 Aug 2022', manager: 'Anil Kapoor', status: 'Inactive', username: 'sneha.patil', password: 'Sneha@22', policy: 'Accident Assist Pro', provider: 'CignaPlan Ltd.', coverage: 'Individual', expiry: 'Aug 22, 2025' },
+            { id: 'EMP-1045', name: 'Vivek Joshi', dept: 'IT', desig: 'DevOps Engineer', dob: '18 Nov 1993', email: 'vivek@medicareplus.com', phone: '+91 654-321-0987', doj: '11 Feb 2019', manager: 'Rakesh Verma', status: 'Active', username: 'vivek.joshi', password: 'Vivek@19', policy: 'Critical Care Shield', provider: 'AetnaCorp Health', coverage: 'Individual', expiry: 'Feb 11, 2026' }
+        ];
+
+        // ==================== RENDER TABLE ====================
+        function renderEmployees(data) {
+            const tbody = document.getElementById('employee-table-body');
+            const noResults = document.getElementById('no-results');
+
+            if (data.length === 0) {
+                tbody.innerHTML = '';
+                noResults.classList.remove('hidden');
+                return;
+            }
+            noResults.classList.add('hidden');
+
+            tbody.innerHTML = data.map(emp => {
+                const initials = emp.name.split(' ').map(n => n[0]).join('');
+                const statusClass = emp.status === 'Active' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600';
+                const policyDisplay = emp.policy ? `<span class="font-semibold text-medBlue-900">${emp.policy}</span>` : `<span class="text-slate-400 italic">Not Assigned</span>`;
+                const avatarColors = ['bg-medBlue-100 text-medBlue-700', 'bg-purple-100 text-purple-700', 'bg-amber-100 text-amber-700', 'bg-emerald-100 text-emerald-700', 'bg-rose-100 text-rose-700'];
+                const colorClass = avatarColors[parseInt(emp.id.replace('EMP-', '')) % avatarColors.length];
+
+                return `
+                <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-4 px-6">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 ${colorClass} rounded-full flex items-center justify-center text-sm font-bold flex-shrink-0">${initials}</div>
+                            <div>
+                                <p class="text-sm font-bold text-slate-900">${emp.name}</p>
+                                <p class="text-xs text-slate-500">${emp.id} | ${emp.desig}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="py-4 px-4 text-sm text-slate-700 font-medium">${emp.dept}</td>
+                    <td class="py-4 px-4 text-sm">${policyDisplay}</td>
+                    <td class="py-4 px-4 text-center"><span class="text-[10px] font-bold ${statusClass} px-2.5 py-1 rounded-full uppercase tracking-wider">${emp.status}</span></td>
+                    <td class="py-4 px-4 text-right">
+                        <div class="flex items-center justify-end gap-2">
+                            <button onclick="viewEmployee('${emp.id}')" class="text-slate-400 hover:text-medBlue-600 transition-colors p-2 hover:bg-medBlue-50 rounded-lg" title="View Details"><i class="fa-solid fa-eye"></i></button>
+                            <button onclick="deleteEmployee('${emp.id}', '${emp.name}')" class="text-slate-400 hover:text-rose-600 transition-colors p-2 hover:bg-rose-50 rounded-lg" title="Remove"><i class="fa-solid fa-trash-can"></i></button>
+                        </div>
+                    </td>
+                </tr>
+                `;
+            }).join('');
+        }
+
+        // ==================== FILTER & SEARCH ====================
+        function filterEmployees() {
+            const keyword = document.getElementById('search-input').value.toLowerCase();
+            const dept = document.getElementById('filter-dept').value;
+            const status = document.getElementById('filter-status').value;
+
+            const filtered = employeesData.filter(emp => {
+                const matchKeyword = !keyword || emp.name.toLowerCase().includes(keyword) || emp.id.toLowerCase().includes(keyword);
+                const matchDept = !dept || emp.dept === dept;
+                const matchStatus = !status || emp.status === status;
+                return matchKeyword && matchDept && matchStatus;
+            });
+
+            renderEmployees(filtered);
+        }
+
+        // ==================== VIEW EMPLOYEE MODAL ====================
+        function viewEmployee(id) {
+            const emp = employeesData.find(e => e.id === id);
+            if (!emp) return;
+
+            const initials = emp.name.split(' ').map(n => n[0]).join('');
+            document.getElementById('modal-avatar').textContent = initials;
+            document.getElementById('modal-name').textContent = emp.name;
+            document.getElementById('modal-id').textContent = emp.id;
+            document.getElementById('modal-desig').textContent = emp.desig;
+
+            document.getElementById('m-fullname').textContent = emp.name;
+            document.getElementById('m-dob').textContent = emp.dob;
+            document.getElementById('m-email').textContent = emp.email;
+            document.getElementById('m-phone').textContent = emp.phone;
+            
+            document.getElementById('m-dept').textContent = emp.dept;
+            document.getElementById('m-doj').textContent = emp.doj;
+            document.getElementById('m-mgr').textContent = emp.manager;
+            
+            const statusEl = document.getElementById('m-status');
+            statusEl.textContent = emp.status;
+            statusEl.className = emp.status === 'Active' ? 'font-semibold text-emerald-600' : 'font-semibold text-slate-500';
+
+            document.getElementById('m-username').textContent = emp.username;
+            document.getElementById('m-password').textContent = emp.password;
+
+            if (emp.policy) {
+                document.getElementById('m-policy-box').classList.remove('hidden');
+                document.getElementById('m-no-policy').classList.add('hidden');
+                document.getElementById('m-policy').textContent = emp.policy;
+                document.getElementById('m-provider').textContent = emp.provider;
+                document.getElementById('m-coverage').textContent = emp.coverage;
+                document.getElementById('m-expiry').textContent = emp.expiry;
+            } else {
+                document.getElementById('m-policy-box').classList.add('hidden');
+                document.getElementById('m-no-policy').classList.remove('hidden');
+            }
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.getElementById('detail-modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.remove('flex');
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        document.getElementById('detail-modal').addEventListener('click', function(e) { if (e.target === this) closeModal(); });
+
+        // ==================== DELETE EMPLOYEE ====================
+        function deleteEmployee(id, name) {
+            if (confirm(`Are you sure you want to remove ${name} (${id}) from the system?`)) {
+                employeesData = employeesData.filter(emp => emp.id !== id);
+                renderEmployees(employeesData);
+                showToast(`${name} has been removed successfully.`, 'error');
+            }
+        }
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        function handleLogout() {
+            showToast('Admin logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+
+        // ==================== INIT ====================
+        renderEmployees(employeesData);
+    </script>
+</body>
+</html>

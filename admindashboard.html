@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicare Plus - Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        medBlue: {
+                            50: '#f0f7fc', 100: '#e0eff9', 500: '#0073b6',
+                            600: '#005b94', 700: '#0b3a5c', 800: '#0f2c42', 900: '#0b1e33',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .toast-slide-in { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes pulse-dot { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        .pulse-dot { animation: pulse-dot 2s ease-in-out infinite; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- MAIN NAVIGATION BAR (Admin State) -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20">
+                <div class="flex items-center flex-shrink-0 cursor-pointer" onclick="window.location.href='index.html'">
+                    <div class="w-10 h-10 bg-gradient-to-tr from-medBlue-600 to-emerald-400 rounded-full flex items-center justify-center text-white mr-3 shadow-md shadow-medBlue-500/20">
+                        <i class="fa-solid fa-heart-pulse text-lg"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-medBlue-900 block leading-tight">MEDICARE<span class="text-medBlue-500">PLUS</span></span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-slate-400 block -mt-1">Admin Portal</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center space-x-6 font-medium text-slate-600">
+                    <a href="#" class="text-medBlue-600 bg-medBlue-50 px-3 py-1.5 rounded-full font-semibold flex items-center gap-1.5"><i class="fa-solid fa-grid-2 text-xs"></i> Dashboard</a>
+                    <a href="#" class="hover:text-medBlue-600 transition-colors">Employees</a>
+                    <a href="#" class="hover:text-medBlue-600 transition-colors">Reports</a>
+                    <a href="#" class="hover:text-medBlue-600 transition-colors">Settings</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button class="relative p-2 text-slate-400 hover:text-medBlue-600 transition-colors">
+                        <i class="fa-solid fa-bell text-xl"></i>
+                        <span class="absolute top-1 right-1 w-2.5 h-2.5 bg-rose-500 rounded-full border-2 border-white"></span>
+                    </button>
+                    <div class="hidden sm:flex items-center gap-3 bg-slate-50 pl-3 pr-4 py-2 rounded-xl border border-slate-200/80">
+                        <div class="w-9 h-9 bg-slate-800 rounded-full flex items-center justify-center text-white text-sm font-bold"><i class="fa-solid fa-users-gear text-sm"></i></div>
+                        <div>
+                            <p class="text-sm font-bold text-medBlue-900 leading-tight">Super Admin</p>
+                            <p class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">ADM-001</p>
+                        </div>
+                    </div>
+                    <button onclick="handleLogout()" class="text-slate-400 hover:text-rose-500 transition-colors p-2" title="Logout"><i class="fa-solid fa-right-from-bracket text-lg"></i></button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN DASHBOARD CONTENT -->
+    <main class="flex-grow">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+            <!-- WELCOME HEADER -->
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+                <div>
+                    <h1 class="text-2xl sm:text-3xl font-extrabold text-medBlue-900 tracking-tight">Welcome back, Admin! 🛡️</h1>
+                    <p class="text-slate-500 mt-1 text-sm">Manage employees, insurance companies, policies, and approval requests from one place. <span class="font-semibold text-slate-700" id="current-date"></span></p>
+                </div>
+                <button onclick="openModal('add-employee-modal')" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2.5 rounded-lg text-sm transition-all shadow-md flex items-center gap-2">
+                    <i class="fa-solid fa-user-plus"></i> Register Employee
+                </button>
+            </div>
+
+            <!-- STATUS METRICS ROW -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 bg-medBlue-50 text-medBlue-500 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-users"></i></div>
+                    </div>
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Total Employees</p>
+                    <p class="text-2xl font-extrabold text-medBlue-900">24</p>
+                    <p class="text-[11px] text-emerald-600 mt-1">3 added this month</p>
+                </div>
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 bg-purple-50 text-purple-500 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-building-shield"></i></div>
+                    </div>
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Insurance Companies</p>
+                    <p class="text-2xl font-extrabold text-medBlue-900">5</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Active underwriters</p>
+                </div>
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 bg-amber-50 text-amber-500 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-hourglass-half"></i></div>
+                    </div>
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Pending Requests</p>
+                    <p class="text-2xl font-extrabold text-amber-600">3</p>
+                    <p class="text-[11px] text-rose-500 mt-1">Requires action</p>
+                </div>
+                <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/70 hover:shadow-md transition-shadow">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-10 h-10 bg-emerald-50 text-emerald-500 rounded-xl flex items-center justify-center text-lg"><i class="fa-solid fa-chart-pie"></i></div>
+                    </div>
+                    <p class="text-xs font-bold text-slate-400 uppercase mb-1">Active Policies</p>
+                    <p class="text-2xl font-extrabold text-emerald-600">18</p>
+                    <p class="text-[11px] text-slate-400 mt-1">Assigned to employees</p>
+                </div>
+            </div>
+
+            <!-- QUICK SHORTCUTS GRID -->
+            <div class="mb-8">
+                <h2 class="text-lg font-extrabold text-medBlue-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-grid-2 text-medBlue-500"></i> Quick Actions</h2>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                    
+                    <button onclick="openModal('add-employee-modal')" class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-emerald-500/40 hover:-translate-y-1 transition-all text-left">
+                        <div class="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center text-xl mb-4 group-hover:bg-emerald-600 group-hover:text-white transition-all"><i class="fa-solid fa-user-plus"></i></div>
+                        <h3 class="text-sm font-bold text-medBlue-900 mb-1">Add Employee</h3>
+                        <p class="text-xs text-slate-400">Register & assign credentials</p>
+                    </button>
+
+                    <button onclick="openModal('add-dept-modal')" class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-slate-500/40 hover:-translate-y-1 transition-all text-left">
+                        <div class="w-12 h-12 bg-slate-100 text-slate-600 rounded-xl flex items-center justify-center text-xl mb-4 group-hover:bg-slate-800 group-hover:text-white transition-all"><i class="fa-solid fa-network-wired"></i></div>
+                        <h3 class="text-sm font-bold text-medBlue-900 mb-1">Add Department</h3>
+                        <p class="text-xs text-slate-400">Manage org departments</p>
+                    </button>
+
+                    <button onclick="openModal('add-company-modal')" class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-purple-500/40 hover:-translate-y-1 transition-all text-left">
+                        <div class="w-12 h-12 bg-purple-50 text-purple-600 rounded-xl flex items-center justify-center text-xl mb-4 group-hover:bg-purple-600 group-hover:text-white transition-all"><i class="fa-solid fa-building-shield"></i></div>
+                        <h3 class="text-sm font-bold text-medBlue-900 mb-1">Add Company</h3>
+                        <p class="text-xs text-slate-400">Register insurance provider</p>
+                    </button>
+
+                    <button onclick="openModal('add-policy-modal')" class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-medBlue-500/40 hover:-translate-y-1 transition-all text-left">
+                        <div class="w-12 h-12 bg-medBlue-50 text-medBlue-600 rounded-xl flex items-center justify-center text-xl mb-4 group-hover:bg-medBlue-600 group-hover:text-white transition-all"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                        <h3 class="text-sm font-bold text-medBlue-900 mb-1">Create Policy</h3>
+                        <p class="text-xs text-slate-400">Define new insurance plans</p>
+                    </button>
+
+                    <button onclick="scrollToRequests()" class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-amber-500/40 hover:-translate-y-1 transition-all text-left">
+                        <div class="w-12 h-12 bg-amber-50 text-amber-600 rounded-xl flex items-center justify-center text-xl mb-4 group-hover:bg-amber-500 group-hover:text-white transition-all"><i class="fa-solid fa-hourglass-half"></i></div>
+                        <h3 class="text-sm font-bold text-medBlue-900 mb-1">Approve Requests</h3>
+                        <p class="text-xs text-slate-400">Review policy requests</p>
+                    </button>
+
+                    <button onclick="showToast('Generating employee report...', 'info')" class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-sky-500/40 hover:-translate-y-1 transition-all text-left">
+                        <div class="w-12 h-12 bg-sky-50 text-sky-600 rounded-xl flex items-center justify-center text-xl mb-4 group-hover:bg-sky-600 group-hover:text-white transition-all"><i class="fa-solid fa-chart-line"></i></div>
+                        <h3 class="text-sm font-bold text-medBlue-900 mb-1">View Reports</h3>
+                        <p class="text-xs text-slate-400">Billing & employee analytics</p>
+                    </button>
+
+                    <button onclick="showToast('Redirecting to employee list...', 'info')" class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-rose-500/40 hover:-translate-y-1 transition-all text-left">
+                        <div class="w-12 h-12 bg-rose-50 text-rose-600 rounded-xl flex items-center justify-center text-xl mb-4 group-hover:bg-rose-600 group-hover:text-white transition-all"><i class="fa-solid fa-users-gear"></i></div>
+                        <h3 class="text-sm font-bold text-medBlue-900 mb-1">Manage Emps</h3>
+                        <p class="text-xs text-slate-400">View & edit employee details</p>
+                    </button>
+
+                    <a href="feedback.html" class="group bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm hover:shadow-xl hover:border-teal-500/40 hover:-translate-y-1 transition-all text-left block">
+                        <div class="w-12 h-12 bg-teal-50 text-teal-600 rounded-xl flex items-center justify-center text-xl mb-4 group-hover:bg-teal-600 group-hover:text-white transition-all"><i class="fa-solid fa-comment-dots"></i></div>
+                        <h3 class="text-sm font-bold text-medBlue-900 mb-1">Feedback</h3>
+                        <p class="text-xs text-slate-400">View user submissions</p>
+                    </a>
+                </div>
+            </div>
+
+            <!-- BOTTOM SPLIT: POLICY REQUESTS & QUICK ADD -->
+            <div class="grid lg:grid-cols-3 gap-8" id="requests-section">
+                
+                <!-- Left: Policy Request Approval Queue -->
+                <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow-md border border-slate-200/80">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="font-bold text-medBlue-900 text-lg flex items-center gap-2"><i class="fa-solid fa-hourglass-half text-amber-500"></i> Policy Request Queue</h3>
+                        <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2.5 py-1 rounded-full">3 Pending</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-slate-100 text-xs font-bold text-slate-400 uppercase bg-slate-50">
+                                    <th class="py-3 px-4 rounded-l-lg">Employee</th>
+                                    <th class="py-3 px-4">Department</th>
+                                    <th class="py-3 px-4">Requested Policy</th>
+                                    <th class="py-3 px-4 rounded-r-lg text-right">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="request-table-body" class="text-sm divide-y divide-slate-100">
+                                <tr class="hover:bg-slate-50 transition-colors" id="req-row-1">
+                                    <td class="py-3.5 px-4 font-bold text-slate-800">Aarav Sharma</td>
+                                    <td class="py-3.5 px-4 text-slate-600">IT</td>
+                                    <td class="py-3.5 px-4 text-medBlue-600 font-semibold">Corporate Cover Premium</td>
+                                    <td class="py-3.5 px-4 text-right space-x-2">
+                                        <button onclick="approveRequest('req-row-1', 'Aarav Sharma')" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-all"><i class="fa-solid fa-check mr-1"></i>Approve</button>
+                                        <button onclick="rejectRequest('req-row-1', 'Aarav Sharma')" class="bg-rose-50 text-rose-700 hover:bg-rose-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-all"><i class="fa-solid fa-xmark mr-1"></i>Reject</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors" id="req-row-2">
+                                    <td class="py-3.5 px-4 font-bold text-slate-800">Priya Verma</td>
+                                    <td class="py-3.5 px-4 text-slate-600">HR</td>
+                                    <td class="py-3.5 px-4 text-medBlue-600 font-semibold">Accident Assist Pro</td>
+                                    <td class="py-3.5 px-4 text-right space-x-2">
+                                        <button onclick="approveRequest('req-row-2', 'Priya Verma')" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-all"><i class="fa-solid fa-check mr-1"></i>Approve</button>
+                                        <button onclick="rejectRequest('req-row-2', 'Priya Verma')" class="bg-rose-50 text-rose-700 hover:bg-rose-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-all"><i class="fa-solid fa-xmark mr-1"></i>Reject</button>
+                                    </td>
+                                </tr>
+                                <tr class="hover:bg-slate-50 transition-colors" id="req-row-3">
+                                    <td class="py-3.5 px-4 font-bold text-slate-800">Rahul Singh</td>
+                                    <td class="py-3.5 px-4 text-slate-600">Finance</td>
+                                    <td class="py-3.5 px-4 text-medBlue-600 font-semibold">Medicare Standard Plus</td>
+                                    <td class="py-3.5 px-4 text-right space-x-2">
+                                        <button onclick="approveRequest('req-row-3', 'Rahul Singh')" class="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-all"><i class="fa-solid fa-check mr-1"></i>Approve</button>
+                                        <button onclick="rejectRequest('req-row-3', 'Rahul Singh')" class="bg-rose-50 text-rose-700 hover:bg-rose-100 px-3 py-1.5 rounded-lg text-xs font-bold transition-all"><i class="fa-solid fa-xmark mr-1"></i>Reject</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Right: Quick Admin Tools -->
+                <div class="space-y-6">
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-200/80">
+                        <h3 class="font-bold text-medBlue-900 mb-4 flex items-center gap-2"><i class="fa-solid fa-network-wired text-slate-500"></i> Quick Add Department</h3>
+                        <form onsubmit="addDepartment(event)" class="flex gap-2">
+                            <input type="text" id="dept-name" class="flex-1 bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-medBlue-500" placeholder="e.g. Operations" required>
+                            <button type="submit" class="bg-slate-800 hover:bg-slate-900 text-white font-bold px-4 rounded-lg text-sm transition-all"><i class="fa-solid fa-plus"></i></button>
+                        </form>
+                        <div class="mt-4 flex flex-wrap gap-1.5" id="dept-list">
+                            <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-full">IT</span>
+                            <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-full">HR</span>
+                            <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-full">Finance</span>
+                            <span class="bg-slate-100 text-slate-700 text-[10px] font-bold px-2.5 py-1 rounded-full">Marketing</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-medBlue-700 to-medBlue-900 rounded-2xl p-6 shadow-md text-white">
+                        <h3 class="font-bold text-lg mb-2 flex items-center gap-2"><i class="fa-solid fa-chart-simple"></i> System Health</h3>
+                        <div class="space-y-3 mt-4 text-sm">
+                            <div class="flex justify-between items-center"><span class="text-medBlue-200">Server Uptime</span><span class="font-bold text-emerald-300">99.9%</span></div>
+                            <div class="flex justify-between items-center"><span class="text-medBlue-200">Active Sessions</span><span class="font-bold">12 Users</span></div>
+                            <div class="flex justify-between items-center"><span class="text-medBlue-200">DB Status</span><span class="font-bold text-emerald-300 flex items-center gap-1"><span class="w-1.5 h-1.5 bg-emerald-400 rounded-full pulse-dot"></span>Healthy</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <p class="text-xs text-slate-400">&copy; 2025 MedicarePlus Corporate Health Portal. All rights reserved.</p>
+            <div class="flex items-center gap-6 text-xs text-slate-400">
+                <a href="#" class="hover:text-medBlue-600 transition-colors">Documentation</a>
+                <a href="feedback.html" class="hover:text-medBlue-600 transition-colors">Feedback</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-container" class="fixed top-24 right-6 z-[60] space-y-3"></div>
+
+    <!-- ==================== MODALS ==================== -->
+
+    <!-- ADD EMPLOYEE MODAL -->
+    <div id="add-employee-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden max-h-[90vh] overflow-y-auto">
+            <div class="bg-emerald-700 p-6 text-white relative">
+                <button onclick="closeModal('add-employee-modal')" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-user-plus"></i></div>
+                    <div><h3 class="text-lg font-bold">Register New Employee</h3><p class="text-xs text-emerald-200">Provide credentials & assign a department</p></div>
+                </div>
+            </div>
+            <div class="p-6">
+                <form onsubmit="submitEmployee(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Full Name <span class="text-rose-500">*</span></label>
+                        <input type="text" id="emp-name" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Department <span class="text-rose-500">*</span></label>
+                        <select id="emp-dept" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500 appearance-none" required>
+                            <option value="">Select Department</option>
+                            <option>IT</option><option>HR</option><option>Finance</option><option>Marketing</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Username <span class="text-rose-500">*</span></label>
+                        <input type="text" id="emp-username" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Temporary Password <span class="text-rose-500">*</span></label>
+                        <input type="password" id="emp-pass" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-emerald-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-lg text-sm transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-user-check"></i> Register & Grant Credentials</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD COMPANY MODAL -->
+    <div id="add-company-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden">
+            <div class="bg-purple-700 p-6 text-white relative">
+                <button onclick="closeModal('add-company-modal')" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-building-shield"></i></div>
+                    <div><h3 class="text-lg font-bold">Register Insurance Company</h3><p class="text-xs text-purple-200">Add a new underwriter to the system</p></div>
+                </div>
+            </div>
+            <div class="p-6">
+                <form onsubmit="submitCompany(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Company Name <span class="text-rose-500">*</span></label>
+                        <input type="text" id="comp-name" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Headquarters (City)</label>
+                        <input type="text" id="comp-hq" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-purple-500">
+                    </div>
+                    <button type="submit" class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-lg text-sm transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-plus"></i> Register Company</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD POLICY MODAL -->
+    <div id="add-policy-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full mx-4 overflow-hidden">
+            <div class="bg-medBlue-700 p-6 text-white relative">
+                <button onclick="closeModal('add-policy-modal')" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-file-invoice-dollar"></i></div>
+                    <div><h3 class="text-lg font-bold">Define New Policy Plan</h3><p class="text-xs text-medBlue-200">Create a policy under an insurance company</p></div>
+                </div>
+            </div>
+            <div class="p-6">
+                <form onsubmit="submitPolicy(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Plan Name <span class="text-rose-500">*</span></label>
+                        <input type="text" id="pol-name" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-medBlue-500" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Insurance Company <span class="text-rose-500">*</span></label>
+                        <select id="pol-company" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-medBlue-500 appearance-none" required>
+                            <option value="">Select Company</option>
+                            <option>BlueShield Corp.</option><option>UnitedHealth Inc.</option><option>CignaPlan Ltd.</option><option>AetnaCorp Health</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Coverage Highlights <span class="text-rose-500">*</span></label>
+                        <textarea id="pol-coverage" rows="3" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-medBlue-500 resize-none" required></textarea>
+                    </div>
+                    <button type="submit" class="w-full bg-medBlue-600 hover:bg-medBlue-700 text-white font-bold py-3 rounded-lg text-sm transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-floppy-disk"></i> Save Plan Structure</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD DEPT MODAL -->
+    <div id="add-dept-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full mx-4 overflow-hidden">
+            <div class="bg-slate-800 p-6 text-white relative">
+                <button onclick="closeModal('add-dept-modal')" class="absolute top-4 right-4 text-white/60 hover:text-white transition-colors text-lg"><i class="fa-solid fa-xmark"></i></button>
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-xl"><i class="fa-solid fa-network-wired"></i></div>
+                    <div><h3 class="text-lg font-bold">Add Department</h3><p class="text-xs text-slate-300">Create a new organizational department</p></div>
+                </div>
+            </div>
+            <div class="p-6">
+                <form onsubmit="addDepartmentModal(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1.5">Department Name <span class="text-rose-500">*</span></label>
+                        <input type="text" id="modal-dept-name" class="w-full bg-slate-50 border border-slate-200 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-slate-500" required>
+                    </div>
+                    <button type="submit" class="w-full bg-slate-800 hover:bg-slate-900 text-white font-bold py-3 rounded-lg text-sm transition-all flex items-center justify-center gap-2"><i class="fa-solid fa-plus"></i> Add Department</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // ==================== DATE ====================
+        document.getElementById('current-date').textContent = new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+        // ==================== TOAST NOTIFICATION ====================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-medBlue-600';
+            const icon = type === 'success' ? 'fa-circle-check' : type === 'error' ? 'fa-circle-exclamation' : 'fa-circle-info';
+            toast.className = `toast-slide-in ${colors} text-white px-5 py-3.5 rounded-xl shadow-lg flex items-center gap-3 min-w-[320px] max-w-md`;
+            toast.innerHTML = `<i class="fa-solid ${icon} flex-shrink-0"></i><span class="text-sm font-semibold">${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => { toast.style.transition = 'all 0.3s ease'; toast.style.opacity = '0'; toast.style.transform = 'translateX(100%)'; setTimeout(() => toast.remove(), 300); }, 4000);
+        }
+
+        // ==================== MODAL CONTROLS ====================
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            modal.classList.remove('flex');
+            modal.classList.add('hidden');
+        }
+        document.querySelectorAll('.fixed.z-50').forEach(modal => {
+            modal.addEventListener('click', function(e) { if (e.target === this) closeModal(this.id); });
+        });
+
+        // ==================== APPROVE / REJECT REQUESTS ====================
+        function approveRequest(rowId, name) {
+            document.getElementById(rowId).remove();
+            showToast(`Policy request for ${name} has been Approved!`, 'success');
+        }
+        function rejectRequest(rowId, name) {
+            document.getElementById(rowId).remove();
+            showToast(`Policy request for ${name} has been Rejected.`, 'error');
+        }
+        function scrollToRequests() {
+            document.getElementById('requests-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        // ==================== FORM SUBMISSIONS ====================
+        function submitEmployee(e) {
+            e.preventDefault();
+            const name = document.getElementById('emp-name').value;
+            closeModal('add-employee-modal');
+            showToast(`Employee ${name} registered successfully!`, 'success');
+        }
+        function submitCompany(e) {
+            e.preventDefault();
+            const name = document.getElementById('comp-name').value;
+            closeModal('add-company-modal');
+            showToast(`Insurance Company "${name}" registered successfully!`, 'success');
+        }
+        function submitPolicy(e) {
+            e.preventDefault();
+            const name = document.getElementById('pol-name').value;
+            closeModal('add-policy-modal');
+            showToast(`Policy Plan "${name}" created successfully!`, 'success');
+        }
+
+        // Add Department from Dashboard Sidebar
+        function addDepartment(e) {
+            e.preventDefault();
+            const input = document.getElementById('dept-name');
+            const name = input.value.trim();
+            if (!name) return;
+            
+            const list = document.getElementById('dept-list');
+            const span = document.createElement('span');
+            span.className = 'bg-medBlue-100 text-medBlue-700 text-[10px] font-bold px-2.5 py-1 rounded-full';
+            span.textContent = name;
+            list.appendChild(span);
+            
+            input.value = '';
+            showToast(`Department "${name}" added!`, 'success');
+        }
+
+        // Add Department via Modal
+        function addDepartmentModal(e) {
+            e.preventDefault();
+            const input = document.getElementById('modal-dept-name');
+            const name = input.value.trim();
+            if (!name) return;
+            
+            const list = document.getElementById('dept-list');
+            const span = document.createElement('span');
+            span.className = 'bg-medBlue-100 text-medBlue-700 text-[10px] font-bold px-2.5 py-1 rounded-full';
+            span.textContent = name;
+            list.appendChild(span);
+            
+            closeModal('add-dept-modal');
+            showToast(`Department "${name}" added!`, 'success');
+        }
+
+        function handleLogout() {
+            showToast('Admin logged out. Redirecting...', 'info');
+            setTimeout(() => { window.location.href = 'login.html'; }, 2000);
+        }
+    </script>
+</body>
+</html>
